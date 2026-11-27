@@ -237,6 +237,9 @@ function nommerJoueur(event) {
     const divAccueil = document.querySelector('#accueil-joueur');
     divAccueil.remove(); // On supprime la section d'accueil qui ne sert plus à rien
     main.style.display = 'grid'; // On rétablit le style de main
+
+    // Et on change la couleur aussi tant qu'à faire
+    document.body.style.background = "radial-gradient(circle, #4400ff, #bebeba)";
 }
 
 const formAccueilJoueur = document.querySelector('#accueil-joueur form');
