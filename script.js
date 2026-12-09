@@ -1,11 +1,21 @@
 
+// -------------------------------------------------------------------------------------------------------------------------
+// DÉFINITION DES CLASSES
+// -------------------------------------------------------------------------------------------------------------------------
+
+class Position {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+    }
+}
 class Joueur {
     constructor(pseudo) {
+        this.position = new Position(0, 0);
+        this.largeur_sprite = 100; // Largeur du sprite du joueur en pixels
+        this.hauteur_sprite = 100; // Hauteur du sprite du joueur en pixels
         this.pseudo = pseudo;
         this.nombreTentatives = 0;
-    }
-    recupererPseudo() {
-        return this.pseudo;
     }
     // Fonction s'utilisant pour mettre à jour le nombre de tentatives du joueur et récupérer le numéro de la prochaine tentative
     recupererProchaineTentative() {
@@ -16,8 +26,44 @@ class Joueur {
 
 class Jeu {
     constructor(joueurActuel) {
+        this.a_commencé = false;
         this.difficulté = "Facile";
-        this.pseudoJoueurActuel = null;
+        this.joueurActuel = joueurActuel;
+        // On s'adapte à la taille du canvas mise dans le HTML
+        const canvas = document.querySelector("canvas");
+        this.largeurCanvas = canvas.width;
+        this.hauteurCanvas = canvas.height;
+    }
+    // Fonction pour mettre à jour la position du joueur en fonction des entrées clavier
+    // x et y sont des incréments en pixels par seconde, et non des positions absolues
+    IncrémenterPostionJoueur(x, y, temps_ms_écoulé_depuis_dernière_frame) { 
+        // On convertit les incréments fournis de pixels par seconde à pixels par frame
+        x = x * (temps_écoulé_depuis_dernière_frame / 1000);
+        y = y * (temps_écoulé_depuis_dernière_frame / 1000);
+
+        // On borne la position du joueur pour qu'il ne sorte pas du canvas
+        if (x < 0) {
+            x = 0;
+        }
+        else if (x > this.largeurCanvas - this.joueur.largeur_sprite) {
+            x = this.largeurCanvas - this.joueur.largeur_sprite;
+        }
+        if (y < 0) {
+            y = 0;
+        }
+        else if (y > this.hauteurCanvas - this.joueur.hauteur_sprite) {
+            y = this.hauteurCanvas - this.joueur.hauteur_sprite;
+        }
+
+        // On met à jour la position du joueur
+        this.joueurActuel.position.x += x;
+        this.joueurActuel.position.y += y;
+    }
+    commencer() {
+        this.a_commencé = true;
+    }
+    renvoyerEtatCommencé() {
+        return this.a_commencé;
     }
     modifier_difficulté(difficulté) {
         this.difficulté = difficulté;
@@ -26,10 +72,11 @@ class Jeu {
         return this.difficulté;
     }
     modifierJoueurActuel(pseudoJoueur) {
-        this.pseudoJoueurActuel = pseudoJoueur;
+        delete this.joueurActuel; // On supprime l'ancien joueur
+        this.joueurActuel = new Joueur(pseudoJoueur); // On crée un nouveau joueur avec le pseudo donné
     }
     recupererPseudoJoueurActuel() {
-        return this.pseudoJoueurActuel;
+        return this.joueurActuel.pseudo;
     }
 }
 
@@ -42,7 +89,8 @@ function max(a,b) {
     }
 }
 
-
+// Fonction d'interclassement récursive de tableaux pour trier les tentatives dans la table de classement
+// Comme en Algo :)
 function Interclassement(tableau1, tableau2) {
     let tab_classé = [];
 
@@ -70,6 +118,7 @@ function Interclassement(tableau1, tableau2) {
     return tab_classé;
 }
 
+// Fonction de tri fusion pour trier les tentatives dans la table de classement
 // Comme en Algo :)
 function TriFusionPourClassement(lignes) {
 
@@ -91,7 +140,7 @@ function TriFusionPourClassement(lignes) {
     return Interclassement(tableau1, tableau2);
 }
 
-
+// Fonction pour réordonner le classement dans la table HTML
 function reordonnerClassement() {
 
     const table = document.querySelector("#table-classement tbody");
@@ -141,7 +190,7 @@ class Tentative {
 }
 
 // -------------------------------------------------------------------------------------------------------------------------
-// DÉBUT EXÉCUTION SCRIPT
+// ACCUEIL JOUEUR ET PRISE DE SON PSEUDO
 // -------------------------------------------------------------------------------------------------------------------------
 
 // PARTIE ACCUEIL DU JOUEUR ET PRISE DE SON PSEUDO
@@ -178,17 +227,25 @@ function nommerJoueur(event) {
 const formAccueilJoueur = document.querySelector('#accueil-joueur form');
 formAccueilJoueur.addEventListener("submit", nommerJoueur);
 
+// -------------------------------------------------------------------------------------------------------------------------
+// SCRIPT FENÊTRE PRINCIPALE DU JEU
+// -------------------------------------------------------------------------------------------------------------------------
+
 // Gestion des boutons
 const boutonStart = document.querySelector("#bouton-start");
-const eventType = "click";
+const clickType = "click";
+const appuiToucheType = "keydown";
+const relâchementToucheType = "keyup";
+const touchesAppuyées = new Set(); // On utilise un Set pour stocker les touches appuyées, ce qui permet d'éviter les doublons
 const formDifficulté = document.querySelector("#form-difficulte");
 
 // Fonction appelée quand on clique sur le bouton de démarrage
 function startGame() {
     // Au cas où, pour débugger, on affiche un message dans la console
     console.log("Le jeu a commencé !");
-    boutonStart.removeEventListener(eventType, startGame); // On retire l'EventListner pour éviter de démarrer le jeu plusieurs fois
+    boutonStart.removeEventListener(clickType, startGame); // On retire l'EventListener pour éviter de démarrer le jeu plusieurs fois
     boutonStart.style.display = "none"; // On cache le bouton de démarrage
+    jeu.commencer(); // On indique que le jeu a commencé pour que le canvas s'actualise
 }
 
 // Fonction appelée quand on change le niveau de difficulté
@@ -206,13 +263,73 @@ function changerDifficulté(event) {
 
 }
 
+// Fonction appelée quand on appuie sur une touche du clavier
+function gestionToucheClavier(event) { 
+    // Déjà on supprime le comportement par défaut des touches directionnelles pour éviter notamment le scrolling automatique de la page
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+        event.preventDefault();
+    }
+    if (event.type === appuiToucheType) {
+        touchesAppuyées.add(event.key); // On ajoute la touche appuyée au Set
+    } else if (event.type === relâchementToucheType) {
+        touchesAppuyées.delete(event.key); // On supprime la touche relâchée du Set
+    }
+}
+
 // Eventlistener du form de difficulté
 formDifficulté.addEventListener("submit", changerDifficulté);
+// Eventlistener du bouton start
+boutonStart.addEventListener(clickType, startGame);
+// Eventlistener pour les touches du clavier
+document.addEventListener(appuiToucheType, gestionToucheClavier);
+document.addEventListener(relâchementToucheType, gestionToucheClavier);
 
-boutonStart.addEventListener(eventType, startGame);
+// -------------------------------------------------------------------------------------------------------------------------
+// SCRIPT DU CANEVAS
+// -------------------------------------------------------------------------------------------------------------------------
 
-const joueurTest = new Joueur("Test");
-const tentativeTest = new Tentative(joueurTest, "00:30", 100);
-tentativeTest.ajouter();
+function gérerEntréesClavier(temps_ms_écoulé_depuis_dernière_frame) { 
+    // On itère sur les touches appuyées pour gérer les mouvements du joueur
+    touchesAppuyées.forEach(touche => {
+        switch (touche) {
+            case "ArrowUp":
+                jeu.joueurActuel.actualiserPostionJoueur(0, -50, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers le haut
+                break;
+            case "ArrowDown":
+                jeu.joueurActuel.actualiserPostionJoueur(0, 50, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers le bas
+                break;
+            case "ArrowLeft":
+                jeu.joueurActuel.actualiserPostionJoueur(-50, 0, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers la gauche
+                break;
+            case "ArrowRight":
+                jeu.joueurActuel.actualiserPostionJoueur(50, 0, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers la droite
+                break;
+            default:
+                break;
+        }
+    });
+}
 
-console.log("Tentative ajoutée pour le joueur : " + joueurTest.pseudo);
+function actualiserCanvas() {
+    // Déjà on vérifie si le jeu a commencé, sinon on ne fait rien
+    if (jeu.renvoyerEtatCommencé() === false) {
+        window.requestAnimationFrame(actualiserCanvas); // On rappelle la fonction pour la prochaine frame
+        console.log("Le jeu n'a pas commencé, le canvas ne s'actualise pas"); // débuggage
+        return;
+    }
+
+    console.log("Le canvas s'actualise"); // débuggage
+
+    // On récupère le canvas et son contexte
+    const canvas = document.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+
+    // On efface le canvas à chaque frame
+    ctx.clearRect(0, 0, jeu.largeurCanvas, jeu.hauteurCanvas);
+    ctx.fillStyle = "blue"; // Exemple de couleur
+    ctx.fillRect(jeu.joueurActuel.position.x, jeu.joueurActuel.position.y, 100, 100); // Exemple de dessin à la position du joueur
+
+    window.requestAnimationFrame(actualiserCanvas); // On rappelle la fonction pour la prochaine frame
+}
+
+actualiserCanvas(); // On lance la boucle d'actualisation du canvas
