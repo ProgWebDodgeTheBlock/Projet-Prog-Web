@@ -12,8 +12,8 @@ class Position {
 class Joueur {
     constructor(pseudo) {
         this.position = new Position(0, 0);
-        this.largeur_sprite = 100; // Largeur du sprite du joueur en pixels
-        this.hauteur_sprite = 100; // Hauteur du sprite du joueur en pixels
+        this.largeur_sprite = 50; // Largeur du sprite du joueur en pixels
+        this.hauteur_sprite = 50; // Hauteur du sprite du joueur en pixels
         this.pseudo = pseudo;
         this.nombreTentatives = 0;
     }
@@ -26,6 +26,8 @@ class Joueur {
 
 class Jeu {
     constructor(joueurActuel) {
+        this.vitesseJoueur = 500; // Vitesse du joueur en pixels par seconde
+        this.dateDernièreFrame = null;
         this.a_commencé = false;
         this.difficulté = "Facile";
         this.joueurActuel = joueurActuel;
@@ -36,31 +38,44 @@ class Jeu {
     }
     // Fonction pour mettre à jour la position du joueur en fonction des entrées clavier
     // x et y sont des incréments en pixels par seconde, et non des positions absolues
-    IncrémenterPostionJoueur(x, y, temps_ms_écoulé_depuis_dernière_frame) { 
+    incrémenterPostionJoueur(x, y, temps_ms_écoulé_depuis_dernière_frame) { 
         // On convertit les incréments fournis de pixels par seconde à pixels par frame
-        x = x * (temps_écoulé_depuis_dernière_frame / 1000);
-        y = y * (temps_écoulé_depuis_dernière_frame / 1000);
-
-        // On borne la position du joueur pour qu'il ne sorte pas du canvas
-        if (x < 0) {
-            x = 0;
-        }
-        else if (x > this.largeurCanvas - this.joueur.largeur_sprite) {
-            x = this.largeurCanvas - this.joueur.largeur_sprite;
-        }
-        if (y < 0) {
-            y = 0;
-        }
-        else if (y > this.hauteurCanvas - this.joueur.hauteur_sprite) {
-            y = this.hauteurCanvas - this.joueur.hauteur_sprite;
-        }
+        x = x * (temps_ms_écoulé_depuis_dernière_frame / 1000);
+        y = y * (temps_ms_écoulé_depuis_dernière_frame / 1000);
 
         // On met à jour la position du joueur
         this.joueurActuel.position.x += x;
         this.joueurActuel.position.y += y;
+
+        // On borne la position du joueur pour qu'il ne sorte pas du canvas
+        // Cas où le joueur dépasse la largeur gauche du canvas
+        if (this.joueurActuel.position.x < 0) {
+            this.joueurActuel.position.x = 0;
+        }
+        // Cas où le joueur dépasse la largeur droite du canvas
+        else if (this.joueurActuel.position.x > this.largeurCanvas - this.joueurActuel.largeur_sprite) {
+            this.joueurActuel.position.x = this.largeurCanvas - this.joueurActuel.largeur_sprite;
+        }
+        // Cas où le joueur dépasse le haut du canvas
+        if (this.joueurActuel.position.y < 0) {
+            this.joueurActuel.position.y = 0;
+        }
+        // Cas où le joueur dépasse le bas du canvas
+        else if (this.joueurActuel.position.y > this.hauteurCanvas - this.joueurActuel.hauteur_sprite) {
+            this.joueurActuel.position.y = this.hauteurCanvas - this.joueurActuel.hauteur_sprite;
+        }
+
+    }
+    // Renvoie également le temps écoulé depuis la dernière frame pour gérer les mouvements du joueur
+    actualiserTempsDepuisDernièreFrame() {
+        const maintenant = Date.now();
+        const temps_écoulé_depuis_dernière_frame = maintenant - this.dateDernièreFrame;
+        this.dateDernièreFrame = maintenant;
+        return temps_écoulé_depuis_dernière_frame;
     }
     commencer() {
         this.a_commencé = true;
+        this.dateDernièreFrame = Date.now(); // On initialise la date de la dernière frame pour le calcul du temps écoulé
     }
     renvoyerEtatCommencé() {
         return this.a_commencé;
@@ -190,7 +205,7 @@ class Tentative {
 }
 
 // -------------------------------------------------------------------------------------------------------------------------
-// ACCUEIL JOUEUR ET PRISE DE SON PSEUDO
+// SCRIPT PAGE ACCUEIL JOUEUR ET PRISE DE SON PSEUDO
 // -------------------------------------------------------------------------------------------------------------------------
 
 // PARTIE ACCUEIL DU JOUEUR ET PRISE DE SON PSEUDO
@@ -228,7 +243,7 @@ const formAccueilJoueur = document.querySelector('#accueil-joueur form');
 formAccueilJoueur.addEventListener("submit", nommerJoueur);
 
 // -------------------------------------------------------------------------------------------------------------------------
-// SCRIPT FENÊTRE PRINCIPALE DU JEU
+// SCRIPT PAGE PRINCIPALE DU JEU
 // -------------------------------------------------------------------------------------------------------------------------
 
 // Gestion des boutons
@@ -266,7 +281,7 @@ function changerDifficulté(event) {
 // Fonction appelée quand on appuie sur une touche du clavier
 function gestionToucheClavier(event) { 
     // Déjà on supprime le comportement par défaut des touches directionnelles pour éviter notamment le scrolling automatique de la page
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key) && jeu.a_commencé === true) {
         event.preventDefault();
     }
     if (event.type === appuiToucheType) {
@@ -290,19 +305,21 @@ document.addEventListener(relâchementToucheType, gestionToucheClavier);
 
 function gérerEntréesClavier(temps_ms_écoulé_depuis_dernière_frame) { 
     // On itère sur les touches appuyées pour gérer les mouvements du joueur
+    console.log("Touches appuyées : ", touchesAppuyées); // débuggage
     touchesAppuyées.forEach(touche => {
+        const vitesseJoueur = jeu.vitesseJoueur; // On récupère la vitesse du joueur depuis l'objet global jeu
         switch (touche) {
             case "ArrowUp":
-                jeu.joueurActuel.actualiserPostionJoueur(0, -50, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers le haut
+                jeu.incrémenterPostionJoueur(0, -vitesseJoueur, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers le haut
                 break;
             case "ArrowDown":
-                jeu.joueurActuel.actualiserPostionJoueur(0, 50, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers le bas
+                jeu.incrémenterPostionJoueur(0, vitesseJoueur, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers le bas
                 break;
             case "ArrowLeft":
-                jeu.joueurActuel.actualiserPostionJoueur(-50, 0, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers la gauche
+                jeu.incrémenterPostionJoueur(-vitesseJoueur, 0, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers la gauche
                 break;
             case "ArrowRight":
-                jeu.joueurActuel.actualiserPostionJoueur(50, 0, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers la droite
+                jeu.incrémenterPostionJoueur(vitesseJoueur, 0, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers la droite
                 break;
             default:
                 break;
@@ -317,6 +334,11 @@ function actualiserCanvas() {
         console.log("Le jeu n'a pas commencé, le canvas ne s'actualise pas"); // débuggage
         return;
     }
+
+    // Mesure du temps écoulé depuis la dernière frame pour gérer les mouvements du joueur
+    const temps_écoulé = jeu.actualiserTempsDepuisDernièreFrame();
+    // On gère les entrées clavier pour déplacer le joueur
+    gérerEntréesClavier(temps_écoulé);
 
     console.log("Le canvas s'actualise"); // débuggage
 
