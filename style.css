@@ -45,14 +45,19 @@ main {
     height: 500px;
     display: grid;
     position: relative;
+    border: 3px solid #2563eb;
+    box-sizing: border-box;
+}
+
+#chevalier {
+    position: absolute;
+    display : none;
 }
 
 #canvas-jeu {
     display: block;
     width: 100%;
     height: 100%;
-    border: 3px solid #2563eb;
-    box-sizing: border-box;
 }
 
 #bouton-start {

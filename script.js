@@ -12,8 +12,11 @@ class Position {
 class Joueur {
     constructor(pseudo) {
         this.position = new Position(0, 0);
-        this.largeur_sprite = 50; // Largeur du sprite du joueur en pixels
-        this.hauteur_sprite = 50; // Hauteur du sprite du joueur en pixels
+        // On se renseigne sur le sprite choisi
+        this.sprite = document.querySelector('#chevalier');
+        // IMPORTANT : ici width et height sont les attributs HTML et non CSS
+        this.largeur_sprite = this.sprite.width;
+        this.hauteur_sprite = this.sprite.height;
         this.pseudo = pseudo;
         this.nombreTentatives = 0;
     }
@@ -31,10 +34,8 @@ class Jeu {
         this.a_commencé = false;
         this.difficulté = "Facile";
         this.joueurActuel = joueurActuel;
-        // On s'adapte à la taille du canvas mise dans le HTML
-        const canvas = document.querySelector("canvas");
-        this.largeurCanvas = canvas.width;
-        this.hauteurCanvas = canvas.height;
+        this.largeurZoneJeu = null;
+        this.hauteurZoneJeu = null;
     }
     // Fonction pour mettre à jour la position du joueur en fonction des entrées clavier
     // x et y sont des incréments en pixels par seconde, et non des positions absolues
@@ -47,23 +48,26 @@ class Jeu {
         this.joueurActuel.position.x += x;
         this.joueurActuel.position.y += y;
 
-        // On borne la position du joueur pour qu'il ne sorte pas du canvas
-        // Cas où le joueur dépasse la largeur gauche du canvas
+        // On borne la position du joueur pour qu'il ne sorte pas de la zone de jeu
+        // Cas où le joueur dépasse la largeur gauche de la zone de jeu
         if (this.joueurActuel.position.x < 0) {
             this.joueurActuel.position.x = 0;
         }
-        // Cas où le joueur dépasse la largeur droite du canvas
-        else if (this.joueurActuel.position.x > this.largeurCanvas - this.joueurActuel.largeur_sprite) {
-            this.joueurActuel.position.x = this.largeurCanvas - this.joueurActuel.largeur_sprite;
+        // Cas où le joueur dépasse la largeur droite de la zone de jeu
+        else if (this.joueurActuel.position.x > this.largeurZoneJeu - this.joueurActuel.largeur_sprite) {
+            this.joueurActuel.position.x = this.largeurZoneJeu - this.joueurActuel.largeur_sprite;
         }
-        // Cas où le joueur dépasse le haut du canvas
+        // Cas où le joueur dépasse le haut de la zone de jeu
         if (this.joueurActuel.position.y < 0) {
             this.joueurActuel.position.y = 0;
         }
-        // Cas où le joueur dépasse le bas du canvas
-        else if (this.joueurActuel.position.y > this.hauteurCanvas - this.joueurActuel.hauteur_sprite) {
-            this.joueurActuel.position.y = this.hauteurCanvas - this.joueurActuel.hauteur_sprite;
+        // Cas où le joueur dépasse le bas de la zone de jeu
+        else if (this.joueurActuel.position.y > this.hauteurZoneJeu - this.joueurActuel.hauteur_sprite) {
+            this.joueurActuel.position.y = this.hauteurZoneJeu - this.joueurActuel.hauteur_sprite;
         }
+
+        // Enfin, la phase de mise à jour du sélecteur du DOM
+        this.joueurActuel.sprite.style.transform = `translate(${this.joueurActuel.position.x}px, ${this.joueurActuel.position.y}px)`;
 
     }
     // Renvoie également le temps écoulé depuis la dernière frame pour gérer les mouvements du joueur
@@ -76,6 +80,7 @@ class Jeu {
     commencer() {
         this.a_commencé = true;
         this.dateDernièreFrame = Date.now(); // On initialise la date de la dernière frame pour le calcul du temps écoulé
+        this.joueurActuel.sprite.style.display = "block"; // On affiche le sprite du joueur
     }
     renvoyerEtatCommencé() {
         return this.a_commencé;
@@ -238,6 +243,23 @@ function nommerJoueur(event) {
     divAccueil.remove(); // On supprime la section d'accueil qui ne sert plus à rien
     main.style.display = 'grid'; // On rétablit le style de main
 
+    // On en profite pour récupérer la taille de la zone de jeu et l'actualiser dans l'objet global jeu
+    const zoneJeu = document.querySelector("#zone-jeu");
+    jeu.largeurZoneJeu = zoneJeu.clientWidth;
+    jeu.hauteurZoneJeu = zoneJeu.clientHeight;
+
+    // débuggage
+    console.log("Largeur zone de jeu : ", jeu.largeurZoneJeu, "Hauteur zone de jeu : ", jeu.hauteurZoneJeu);
+
+    // On centre le joueur dans la zone de jeu
+    jeu.joueurActuel.position.x = (jeu.largeurZoneJeu - jeu.joueurActuel.largeur_sprite) / 2;
+    jeu.joueurActuel.position.y = (jeu.hauteurZoneJeu - jeu.joueurActuel.hauteur_sprite) / 2;
+    // On répercute ça dans le DOM pour que les changements soient effectifs bien que le sprite soit encore caché
+    jeu.joueurActuel.sprite.style.transform = `translate(${jeu.joueurActuel.position.x}px, ${jeu.joueurActuel.position.y}px)`;
+
+    // débuggage
+    console.log("Position initiale du joueur : ", jeu.joueurActuel.position.x, jeu.joueurActuel.position.y);
+
     // Et on change la couleur aussi tant qu'à faire
     document.body.style.background = "radial-gradient(circle, #4400ff, #bebeba)";
 }
@@ -263,7 +285,7 @@ function startGame() {
     console.log("Le jeu a commencé !");
     boutonStart.removeEventListener(clickType, startGame); // On retire l'EventListener pour éviter de démarrer le jeu plusieurs fois
     boutonStart.style.display = "none"; // On cache le bouton de démarrage
-    jeu.commencer(); // On indique que le jeu a commencé pour que le canvas s'actualise
+    jeu.commencer(); // On indique que le jeu a commencé pour que la zone de jeu s'actualise
 }
 
 // Fonction appelée quand on change le niveau de difficulté
@@ -308,7 +330,6 @@ document.addEventListener(relâchementToucheType, gestionToucheClavier);
 
 function gérerEntréesClavier(temps_ms_écoulé_depuis_dernière_frame) { 
     // On itère sur les touches appuyées pour gérer les mouvements du joueur
-    console.log("Touches appuyées : ", touchesAppuyées); // débuggage
     touchesAppuyées.forEach(touche => {
         const vitesseJoueur = jeu.vitesseJoueur; // On récupère la vitesse du joueur depuis l'objet global jeu
         switch (touche) {
@@ -330,11 +351,10 @@ function gérerEntréesClavier(temps_ms_écoulé_depuis_dernière_frame) {
     });
 }
 
-function actualiserCanvas() {
+function actualiserZoneJeu() {
     // Déjà on vérifie si le jeu a commencé, sinon on ne fait rien
     if (jeu.renvoyerEtatCommencé() === false) {
-        window.requestAnimationFrame(actualiserCanvas); // On rappelle la fonction pour la prochaine frame
-        console.log("Le jeu n'a pas commencé, le canvas ne s'actualise pas"); // débuggage
+        window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
         return;
     }
 
@@ -343,18 +363,7 @@ function actualiserCanvas() {
     // On gère les entrées clavier pour déplacer le joueur
     gérerEntréesClavier(temps_écoulé);
 
-    console.log("Le canvas s'actualise"); // débuggage
-
-    // On récupère le canvas et son contexte
-    const canvas = document.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
-
-    // On efface le canvas à chaque frame
-    ctx.clearRect(0, 0, jeu.largeurCanvas, jeu.hauteurCanvas);
-    ctx.fillStyle = "blue"; // Exemple de couleur
-    ctx.fillRect(jeu.joueurActuel.position.x, jeu.joueurActuel.position.y, 100, 100); // Exemple de dessin à la position du joueur
-
-    window.requestAnimationFrame(actualiserCanvas); // On rappelle la fonction pour la prochaine frame
+    window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
 }
 
-actualiserCanvas(); // On lance la boucle d'actualisation du canvas
+actualiserZoneJeu(); // On lance la boucle d'actualisation de la zone de jeu
