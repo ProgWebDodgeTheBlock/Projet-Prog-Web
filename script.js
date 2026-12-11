@@ -100,6 +100,64 @@ class Jeu {
     }
 }
 
+class Ennemi {
+    constructor(image, vitx, vity) { // vitx et vity sont les vitesses de l'ennemi, elle indique une direction en ligne droite
+        console.log("Création d'un ennemi");
+        this.position = new Position(0, 0);
+        this.image = image;
+        this.sprite = null; //On crée l'ennemis après avec une méthode qui va créer le sprite et l'ajouter au DOM
+        this.vitx = vitx;
+        this.vity = vity;
+        this.accx = 0; // Accélération en x
+        this.accy = 0; // Accélération en y, initialisé a 0 actuellement, pourra être modifier
+        this.envie=false; //comence à false, sera mis à true quand l'ennemi apparait, puis re a false quand il disparait
+
+    }
+    apparaitre(x,y) {
+        this.position.x = x;
+        this.position.y = y;
+        this.envie=true; 
+        this.sprite = document.createElement("img");
+        this.sprite.src = "Images/" + this.image;
+        this.sprite.width = 50;
+        this.sprite.height = 50;
+        this.sprite.style.position = "absolute";
+        const zoneJeu = document.querySelector("#zone-jeu");
+        zoneJeu.appendChild(this.sprite);
+    }
+    disparaitre() {
+        this.sprite.remove();
+        this.envie=false;
+    }
+    actualiser(temps_ms_écoulé_depuis_dernière_frame) { //Recracher depuis les déplacement du joueur
+        let x;
+        let y;
+        x = this.vitx * (temps_ms_écoulé_depuis_dernière_frame / 1000);
+        y = this.vity * (temps_ms_écoulé_depuis_dernière_frame / 1000);
+        // On met à jour la position de l'ennemi
+        this.position.x += x;
+        this.position.y += y;
+        //on met a jour la vitesse de l'ennemi en fonction de l'accélération
+        this.vitx += this.accx
+        this.vity += this.accy
+
+        // Cas où l'ennemi dépasse la zone de jeu
+        if (this.position.x < 0 || this.position.x > jeu.largeurZoneJeu - this.sprite.width || this.position.y < 0 || this.position.y > jeu.hauteurZoneJeu - this.sprite.height) {
+            this.disparaitre();
+        }
+        // Enfin, la phase de mise à jour du sélecteur du DOM
+        this.sprite.style.transform = `translate(${this.position.x}px, ${this.position.y}px)`;
+    }
+    modifierAccélération(accx, accy) {
+        this.accx = accx;
+        this.accy = accy;
+    }
+    modifierVitesse(vitx, vity) {
+        this.vitx = vitx;
+        this.vity = vity;
+    }
+}
+
 function max(a,b) {
     if (a > b) {
         return a;
@@ -263,6 +321,7 @@ function nommerJoueur(event) {
     // Et on change la couleur aussi tant qu'à faire
     document.body.style.background = "radial-gradient(circle, #4400ff, #bebeba)";
 }
+const coordonneecanvas = document.querySelector("#canvas-jeu");
 
 const formAccueilJoueur = document.querySelector('#accueil-joueur form');
 formAccueilJoueur.addEventListener("submit", nommerJoueur);
@@ -351,18 +410,30 @@ function gérerEntréesClavier(temps_ms_écoulé_depuis_dernière_frame) {
     });
 }
 
+let bobapparu=false; //variable pour savoir si bob est apparu ou pas
+let bob = new Ennemi("bad_guy.png", 100, 0); //1er ennemis basic pour le test (il s'appelle bob)
+bob.modifierAccélération(1, 1); // On met l'accélération à va en bas a droite
+
 function actualiserZoneJeu() {
     // Déjà on vérifie si le jeu a commencé, sinon on ne fait rien
     if (jeu.renvoyerEtatCommencé() === false) {
         window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
         return;
     }
-
+    
     // Mesure du temps écoulé depuis la dernière frame pour gérer les mouvements du joueur
     const temps_écoulé = jeu.actualiserTempsDepuisDernièreFrame();
     // On gère les entrées clavier pour déplacer le joueur
     gérerEntréesClavier(temps_écoulé);
 
+    if (!bobapparu) {
+        bob.apparaitre(0, jeu.hauteurZoneJeu/2); // On fait apparaitre l'ennemi à gauche au millieu; // On fait apparaitre bob pour le test
+        bobapparu = true; // On indique que bob est apparu pour ne pas le faire réapparaître à chaque frame
+    }
+    bob.actualiser(temps_écoulé); // On actualise la position de bob
+    
+
+    
     window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
 }
 
