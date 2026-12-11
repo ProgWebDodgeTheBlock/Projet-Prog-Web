@@ -3,7 +3,9 @@ body {
     circle,
     #8fe95b,
     #111109
-  );
+  );           
+  margin: 0;                      
+  background-attachment: fixed;    
 }
 
 #accueil-joueur label {
@@ -28,6 +30,7 @@ main {
   display: grid;
   grid-template-columns: 1fr;
   gap: 50px;
+  padding: 0 30px; 
 }
 
 .texte-centré {
@@ -36,8 +39,9 @@ main {
 
 #zone-milieu-haut {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 30px;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 20px;
+    align-items: start;                  
 }
 
 #zone-jeu {
@@ -47,6 +51,8 @@ main {
     position: relative;
     border: 3px solid #2563eb;
     box-sizing: border-box;
+    background-color: #1a1a2e; 
+    border-radius: 8px;
 }
 
 #chevalier {
@@ -97,8 +103,47 @@ main {
 #info {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    gap: 10px;
 }
 
 #zone-contrôles {
-    grid-template-rows: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+#zone-classement {
+    display: flex;
+    justify-content: center;
+}
+
+h1 {
+    color: white;
+    font-size: 3rem;
+    letter-spacing: 3px;
+    text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+button {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;          
+}
+
+button:hover {
+    background-color: #1e40af; 
+}
+
+#zone-description,
+#zone-paramètres,
+#zone-contrôles,
+#zone-classement {
+    background-color: rgba(255, 255, 255, 0.8); 
+    border-radius: 4px;                        
+    padding: 15px;                              
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);  
 }
