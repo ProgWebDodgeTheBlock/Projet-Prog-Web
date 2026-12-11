@@ -332,6 +332,7 @@ formAccueilJoueur.addEventListener("submit", nommerJoueur);
 
 // Gestion des boutons
 const boutonStart = document.querySelector("#bouton-start");
+const txtDifficulte = document.querySelector("#txt_difficulte");
 const clickType = "click";
 const appuiToucheType = "keydown";
 const relâchementToucheType = "keyup";
@@ -344,6 +345,7 @@ function startGame() {
     console.log("Le jeu a commencé !");
     boutonStart.removeEventListener(clickType, startGame); // On retire l'EventListener pour éviter de démarrer le jeu plusieurs fois
     boutonStart.style.display = "none"; // On cache le bouton de démarrage
+    txtDifficulte.style.display = "none"; // On cache l'affichage de la difficulté sur la zone de jeu 
     jeu.commencer(); // On indique que le jeu a commencé pour que la zone de jeu s'actualise
 }
 
@@ -355,6 +357,9 @@ function changerDifficulté(event) {
     // On récupère le champ du form de difficulté qui a été sélectionné
     const réponseFormulaire = document.querySelector('#form-difficulte input[name="difficulte"]:checked');
     const difficulté = réponseFormulaire.value;
+
+    // On affiche la bonne difficulté sur la zone de jeu
+    txtDifficulte.textContent = difficulté;
 
     // Et on modifie la difficulté du jeu
     jeu.modifier_difficulté(difficulté);

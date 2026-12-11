@@ -73,6 +73,14 @@ main {
     transform: translate(-50%, -50%);
 }
 
+#txt_difficulte {
+    position: absolute;
+    top: 75%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    font-size: 3rem;
+    color: #8fe95b;
+}
 
 #zone-paramètres {
     display: flex;
