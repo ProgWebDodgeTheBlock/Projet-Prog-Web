@@ -94,6 +94,9 @@ class Jeu {
     modifierJoueurActuel(pseudoJoueur) {
         delete this.joueurActuel; // On supprime l'ancien joueur
         this.joueurActuel = new Joueur(pseudoJoueur); // On crée un nouveau joueur avec le pseudo donné
+        // On replace le joeur au centre de la zone de jeu
+        this.joueurActuel.position.x = (this.largeurZoneJeu - this.joueurActuel.largeur_sprite) / 2;
+        this.joueurActuel.position.y = (this.hauteurZoneJeu - this.joueurActuel.hauteur_sprite) / 2;
     }
     recupererPseudoJoueurActuel() {
         return this.joueurActuel.pseudo;
@@ -402,7 +405,7 @@ function gestionToucheClavier(event) {
 // Eventlistener du form de difficulté
 formDifficulté.addEventListener("submit", changerDifficulté);
 //Eventlistener du form de pseudo
-formPseudo.addEventListener("submit",changerJoueur)
+formPseudo.addEventListener("submit",changerJoueur);
 // Eventlistener du bouton start
 boutonStart.addEventListener(clickType, startGame);
 // Eventlistener pour les touches du clavier
