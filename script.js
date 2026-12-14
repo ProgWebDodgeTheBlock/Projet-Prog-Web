@@ -374,14 +374,15 @@ function changerJoueur(event) {
     event.preventDefault();
     
     // On récupère le champ du form qui a été sélectionné
-    const réponseFormulaire = document.querySelector('#form-changer-joueur input[name="pseudo"]');
+    const réponseFormulaire = document.querySelector('#form-changer-joueur input[id="pseudo"]');
     const pseudo = réponseFormulaire.value;
 
     // On affiche le bon nom
     const txtnom=document.querySelector('#acceuil_joueur');
-    txtnom.textContent="Hey ${jeu.recupererPseudoJoueurActuel()} ! "
+    let nouvnom=`Hey ${jeu.recupererPseudoJoueurActuel()} ! `;
+    txtnom.textContent=nouvnom;
     //on met a jour le nom
-    jeu.modifierJoueurActuel(pseudoJoueur);
+    jeu.modifierJoueurActuel(pseudo);
 
 }
 
@@ -401,7 +402,7 @@ function gestionToucheClavier(event) {
 // Eventlistener du form de difficulté
 formDifficulté.addEventListener("submit", changerDifficulté);
 //Eventlistener du form de pseudo
-formPseudo.addEventListener("blou",changerJoueur)
+formPseudo.addEventListener("submit",changerJoueur)
 // Eventlistener du bouton start
 boutonStart.addEventListener(clickType, startGame);
 // Eventlistener pour les touches du clavier
