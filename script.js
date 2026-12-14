@@ -9,16 +9,39 @@ class Position {
         this.y = y;
     }
 }
+
+function interVallesDisjoints(a1, b1, a2, b2) { 
+    return b1 < a2 || b2 < a1;
+}
+
+function collisionDetectee(position1, largeur1, hauteur1, position2, largeur2, hauteur2) {
+    const x1 = position1.x;
+    const x2 = position2.x;
+    const y1 = position1.y;
+    const y2 = position2.y;
+    const w1 = largeur1;
+    const w2 = largeur2;
+    const h1 = hauteur1;
+    const h2 = hauteur2;
+    return !interVallesDisjoints(x1, x1+w1, x2, x2+w2) && !interVallesDisjoints(y1, y1+h1, y2, y2+h2);
+}
+
 class Joueur {
     constructor(pseudo) {
         this.position = new Position(0, 0);
         // On se renseigne sur le sprite choisi
         this.sprite = document.querySelector('#chevalier');
+        this.sprite.style.display = "none"; // On cache le sprite du joueur jusqu'à ce que le jeu commence
         // IMPORTANT : ici width et height sont les attributs HTML et non CSS
         this.largeur_sprite = this.sprite.width;
         this.hauteur_sprite = this.sprite.height;
+
         this.pseudo = pseudo;
         this.nombreTentatives = 0;
+    }
+    recentrerPosition() {
+        this.position.x = (jeu.largeurZoneJeu - this.largeur_sprite) / 2;
+        this.position.y = (jeu.hauteurZoneJeu - this.hauteur_sprite) / 2;
     }
     // Fonction s'utilisant pour mettre à jour le nombre de tentatives du joueur et récupérer le numéro de la prochaine tentative
     recupererProchaineTentative() {
@@ -28,14 +51,57 @@ class Joueur {
 }
 
 class Jeu {
-    constructor(joueurActuel) {
+    // Cette classe n'a pour vocation de n'avoir qu'une seule instanciation globale
+    constructor(pseudoJoueur, difficulté = "Facile") {
         this.vitesseJoueur = 500; // Vitesse du joueur en pixels par seconde
         this.dateDernièreFrame = null;
-        this.a_commencé = false;
+        this.etat = "Non commencé";
         this.difficulté = "Facile";
-        this.joueurActuel = joueurActuel;
+        this.joueurActuel = new Joueur(pseudoJoueur);
         this.largeurZoneJeu = null;
         this.hauteurZoneJeu = null;
+        this.listeEnnemis = [];
+    }
+    ajouterEnnemi(ennemi) {
+        this.listeEnnemis.push(ennemi);
+    }
+    viderListeEnnemis() {
+        for (const ennemi of this.listeEnnemis) {
+            ennemi.disparaitre(); // On supprime le sprite de l'ennemi du DOM
+        }
+        this.listeEnnemis = []; // On vide la liste des ennemis
+    }
+    actualiserEnnemis(temps_ms_écoulé_depuis_dernière_frame) {
+        for (const ennemi of this.listeEnnemis) {
+            if (ennemi.enVie) {
+                ennemi.actualiser(temps_ms_écoulé_depuis_dernière_frame);
+                // Partie collision avec le joueur
+                if (collisionDetectee(
+                    this.joueurActuel.position, 
+                    this.joueurActuel.sprite.width,
+                    this.joueurActuel.sprite.height,
+                    ennemi.position,
+                    ennemi.sprite.width,
+                    ennemi.sprite.height
+                ))
+                {
+                    console.log("Collision avec l'ennemi !");
+                    console.log(`Position joueur : (${this.joueurActuel.position.x}, ${this.joueurActuel.position.y})`);
+                    console.log(`Position ennemi : (${ennemi.position.x}, ${ennemi.position.y})`);
+                    // Alors c'est Game Over
+                    this.etat = "Game Over";
+                    this.viderListeEnnemis(); // On supprime tous les ennemis de la zone de jeu
+                    return; // On sort de la fonction pour ne pas continuer à mettre à jour les ennemis
+                }
+            }
+            else {
+                // On supprime l'ennemi de la liste des ennemis
+                const index = this.listeEnnemis.indexOf(ennemi);
+                if (index > -1) {
+                    this.listeEnnemis.splice(index, 1); // Puis on le supprime pour de bon dans la liste du jeu global
+                }
+            }
+        }
     }
     // Fonction pour mettre à jour la position du joueur en fonction des entrées clavier
     // x et y sont des incréments en pixels par seconde, et non des positions absolues
@@ -78,12 +144,22 @@ class Jeu {
         return temps_écoulé_depuis_dernière_frame;
     }
     commencer() {
-        this.a_commencé = true;
+        this.etat = "En cours";
+        // On définit la largeur et la hauteur de la zone de jeu pour que le joueur ne puisse pas sortir de la zone de jeu
+        const zoneJeu = document.querySelector("#zone-jeu");
+        jeu.largeurZoneJeu = zoneJeu.clientWidth;
+        jeu.hauteurZoneJeu = zoneJeu.clientHeight;
+        // On centre le joueur dans la zone de jeu
+        this.joueurActuel.position.x = (this.largeurZoneJeu - this.joueurActuel.largeur_sprite) / 2;
+        this.joueurActuel.position.y = (this.hauteurZoneJeu - this.joueurActuel.hauteur_sprite) / 2;
+        // On répercute ça dans le DOM pour que les changements soient effectifs
+        this.joueurActuel.sprite.style.transform = `translate(${this.joueurActuel.position.x}px, ${this.joueurActuel.position.y}px)`;
+
         this.dateDernièreFrame = Date.now(); // On initialise la date de la dernière frame pour le calcul du temps écoulé
         this.joueurActuel.sprite.style.display = "block"; // On affiche le sprite du joueur
     }
     renvoyerEtatCommencé() {
-        return this.a_commencé;
+        return this.etat === "En cours";
     }
     modifier_difficulté(difficulté) {
         this.difficulté = difficulté;
@@ -113,13 +189,13 @@ class Ennemi {
         this.vity = vity;
         this.accx = 0; // Accélération en x
         this.accy = 0; // Accélération en y, initialisé a 0 actuellement, pourra être modifier
-        this.envie=false; //comence à false, sera mis à true quand l'ennemi apparait, puis re a false quand il disparait
+        this.enVie=false; //comence à false, sera mis à true quand l'ennemi apparait, puis re a false quand il disparait
 
     }
     apparaitre(x,y) {
         this.position.x = x;
         this.position.y = y;
-        this.envie=true; 
+        this.enVie=true; 
         this.sprite = document.createElement("img");
         this.sprite.src = "Images/" + this.image;
         this.sprite.width = 50;
@@ -130,7 +206,7 @@ class Ennemi {
     }
     disparaitre() {
         this.sprite.remove();
-        this.envie=false;
+        this.enVie=false;
     }
     actualiser(temps_ms_écoulé_depuis_dernière_frame) { //Recracher depuis les déplacement du joueur
         let x;
@@ -305,19 +381,8 @@ function nommerJoueur(event) {
     divAccueil.remove(); // On supprime la section d'accueil qui ne sert plus à rien
     main.style.display = 'grid'; // On rétablit le style de main
 
-    // On en profite pour récupérer la taille de la zone de jeu et l'actualiser dans l'objet global jeu
-    const zoneJeu = document.querySelector("#zone-jeu");
-    jeu.largeurZoneJeu = zoneJeu.clientWidth;
-    jeu.hauteurZoneJeu = zoneJeu.clientHeight;
-
     // débuggage
     console.log("Largeur zone de jeu : ", jeu.largeurZoneJeu, "Hauteur zone de jeu : ", jeu.hauteurZoneJeu);
-
-    // On centre le joueur dans la zone de jeu
-    jeu.joueurActuel.position.x = (jeu.largeurZoneJeu - jeu.joueurActuel.largeur_sprite) / 2;
-    jeu.joueurActuel.position.y = (jeu.hauteurZoneJeu - jeu.joueurActuel.hauteur_sprite) / 2;
-    // On répercute ça dans le DOM pour que les changements soient effectifs bien que le sprite soit encore caché
-    jeu.joueurActuel.sprite.style.transform = `translate(${jeu.joueurActuel.position.x}px, ${jeu.joueurActuel.position.y}px)`;
 
     // débuggage
     console.log("Position initiale du joueur : ", jeu.joueurActuel.position.x, jeu.joueurActuel.position.y);
@@ -392,7 +457,7 @@ function changerJoueur(event) {
 // Fonction appelée quand on appuie sur une touche du clavier
 function gestionToucheClavier(event) { 
     // Déjà on supprime le comportement par défaut des touches directionnelles pour éviter notamment le scrolling automatique de la page
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key) && jeu.a_commencé === true) {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key) && jeu.renvoyerEtatCommencé() === true) {
         event.preventDefault();
     }
     if (event.type === appuiToucheType) {
@@ -444,25 +509,45 @@ let bob = new Ennemi("bad_guy.png", 100, 0); //1er ennemis basic pour le test (i
 bob.modifierAccélération(1, 1); // On met l'accélération à va en bas a droite
 
 function actualiserZoneJeu() {
-    // Déjà on vérifie si le jeu a commencé, sinon on ne fait rien
+    
+    // On vérifie si le jeu est terminé
+    if (jeu.etat === "Game Over") {
+        console.log("Game Over !");
+
+        jeu.joueurActuel.recentrerPosition(); // On recentre le joueur dans la zone de jeu
+        jeu = new Jeu(jeu.joueurActuel.pseudo, jeu.difficulté); // On réinitialise le jeu avec le même joueur
+
+        // Bob va renaître
+        bob = new Ennemi("bad_guy.png", 100, 0);
+        bob.modifierAccélération(1, 1);
+        bobapparu = false; // On réinitialise la variable pour que bob puisse réapparaître
+        boutonStart.style.display = "block"; // On réaffiche le bouton de démarrage
+        txtDifficulte.style.display = "block"; // On réaffiche l'affichage de la difficulté sur la zone de jeu
+        // On remet l'Eventlistener du bouton start
+        boutonStart.addEventListener(clickType, startGame);
+        window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
+        return;
+    }
+
+    // On vérifie si le jeu a commencé, sinon on ne fait rien
     if (jeu.renvoyerEtatCommencé() === false) {
         window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
         return;
+    }
+
+    if (!bobapparu) {
+        bob.apparaitre(0, jeu.hauteurZoneJeu/2); // On fait apparaitre l'ennemi à gauche au millieu; // On fait apparaitre bob pour le test
+        bobapparu = true; // On indique que bob est apparu pour ne pas le faire réapparaître à chaque frame
+        jeu.ajouterEnnemi(bob);
     }
     
     // Mesure du temps écoulé depuis la dernière frame pour gérer les mouvements du joueur
     const temps_écoulé = jeu.actualiserTempsDepuisDernièreFrame();
     // On gère les entrées clavier pour déplacer le joueur
     gérerEntréesClavier(temps_écoulé);
+    // Puis on gère les ennemis et leurs éventuelles collisions avec le joueur
+    jeu.actualiserEnnemis(temps_écoulé);
 
-    if (!bobapparu) {
-        bob.apparaitre(0, jeu.hauteurZoneJeu/2); // On fait apparaitre l'ennemi à gauche au millieu; // On fait apparaitre bob pour le test
-        bobapparu = true; // On indique que bob est apparu pour ne pas le faire réapparaître à chaque frame
-    }
-    bob.actualiser(temps_écoulé); // On actualise la position de bob
-    
-
-    
     window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
 }
 
