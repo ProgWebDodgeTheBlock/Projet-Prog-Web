@@ -293,6 +293,7 @@ function nommerJoueur(event) {
     // Maintenant on ajoute un texte de bienvenue qui appelle le joueur par son pseudo
     const nouveauTexteBienvenue = document.createElement('p');
     nouveauTexteBienvenue.textContent = `Hey ${jeu.recupererPseudoJoueurActuel()} ! `; // Je fais un récupérerPseudo pour débugger
+    nouveauTexteBienvenue.id="acceuil_joueur"
     const articleDescriptionJeu = document.querySelector('#zone-description');
     articleDescriptionJeu.prepend(nouveauTexteBienvenue); // prepend permet d'ajouter cette balise p au début de l'article
 
@@ -338,6 +339,7 @@ const appuiToucheType = "keydown";
 const relâchementToucheType = "keyup";
 const touchesAppuyées = new Set(); // On utilise un Set pour stocker les touches appuyées, ce qui permet d'éviter les doublons
 const formDifficulté = document.querySelector("#form-difficulte");
+const formPseudo = document.querySelector("#form-changer-joueur");
 
 // Fonction appelée quand on clique sur le bouton de démarrage
 function startGame() {
@@ -367,6 +369,22 @@ function changerDifficulté(event) {
 
 }
 
+function changerJoueur(event) {
+    // Pour éviter que la page se recharge automatiquement
+    event.preventDefault();
+    
+    // On récupère le champ du form qui a été sélectionné
+    const réponseFormulaire = document.querySelector('#form-changer-joueur input[name="pseudo"]');
+    const pseudo = réponseFormulaire.value;
+
+    // On affiche le bon nom
+    const txtnom=document.querySelector('#acceuil_joueur');
+    txtnom.textContent="Hey ${jeu.recupererPseudoJoueurActuel()} ! "
+    //on met a jour le nom
+    jeu.modifierJoueurActuel(pseudoJoueur);
+
+}
+
 // Fonction appelée quand on appuie sur une touche du clavier
 function gestionToucheClavier(event) { 
     // Déjà on supprime le comportement par défaut des touches directionnelles pour éviter notamment le scrolling automatique de la page
@@ -382,6 +400,8 @@ function gestionToucheClavier(event) {
 
 // Eventlistener du form de difficulté
 formDifficulté.addEventListener("submit", changerDifficulté);
+//Eventlistener du form de pseudo
+formPseudo.addEventListener("blou",changerJoueur)
 // Eventlistener du bouton start
 boutonStart.addEventListener(clickType, startGame);
 // Eventlistener pour les touches du clavier
