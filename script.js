@@ -105,7 +105,6 @@ class Jeu {
         }
     }
     apparitionEnnemis() { //fonction qui fait apparaitre les ennemsi aléatoirement
-        let cadence;
         switch (jeu.difficulté) {
         case "Facile":
             if ((this.etat=="En cours") && (Math.random()<0.015)) {
@@ -115,29 +114,36 @@ class Jeu {
             }
             break;
         case "Moyen":
-            if ((this.etat=="En cours") && (Math.random()<0.03)) {
-                if (Math.random()<0.5) {
+            if ((this.etat=="En cours") && (Math.random()<0.035)) {
+                let t=Math.random();
+                if (t<0.5) {
                     let new_ennemis= new Ennemi("bad_guy.png", 0, 100);
                     new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
                     jeu.ajouterEnnemi(new_ennemis);
                 }
-                else {
+                else if (t<0.95) {
                     let new_ennemis= new Ennemi("bad_guy.png", 150, 0);
                     new_ennemis.apparaitre(0, jeu.hauteurZoneJeu*Math.random());
+                    jeu.ajouterEnnemi(new_ennemis);
+                }
+                else {
+                    let new_ennemis= new Ennemi("bad_guy.png", -150, -20);
+                    new_ennemis.modifierAccélération(-1,1);
+                    new_ennemis.apparaitre(jeu.largeurZoneJeu-50, jeu.hauteurZoneJeu*Math.random());
                     jeu.ajouterEnnemi(new_ennemis);
                 }
             }
             break;
         case "Difficile":
-            cadence=0.06;
+            if ((this.etat=="En cours") && (Math.random()<0.06)) {
+                let new_ennemis= new Ennemi("bad_guy.png", 0, 100);
+                new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
+                jeu.ajouterEnnemi(new_ennemis);
+            }
             break;
         }
 
-        if ((this.etat=="En cours") && (Math.random()<cadence)) {
-            let new_ennemis= new Ennemi("bad_guy.png", 0, 100);
-            new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
-            jeu.ajouterEnnemi(new_ennemis);
-        }
+        
     }
     // Fonction pour faire sauter le joueur en changeant l'opacité de son sprite
     sauter() {
