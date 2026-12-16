@@ -287,6 +287,7 @@ class Jeu {
         const boutons = document.querySelectorAll("button");
         for (const bouton of boutons) {
             bouton.removeAttribute('disabled');
+            bouton.classList.remove('rien-si-hover');
         }
     }
     modifier_difficulté(difficulté) {
