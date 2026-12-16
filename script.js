@@ -462,6 +462,7 @@ function startGame() {
     boutonStart.style.display = "none"; // On cache le bouton de démarrage
     boutonStart.classList.add("re_start"); // On prépare affichage du bouton pour écran de Game Over
     boutonStart.classList.remove("premier_start"); // On retire le style du bouton initial
+    gameOver.style.display = "none"; // On cache le texte Game Over (si il était affiché)
     txtDifficulte.style.display = "none"; // On cache l'affichage de la difficulté sur la zone de jeu 
     jeu.commencer(); // On indique que le jeu a commencé pour que la zone de jeu s'actualise
 }
