@@ -36,6 +36,8 @@ class Joueur {
         this.largeur_sprite = this.sprite.width;
         this.hauteur_sprite = this.sprite.height;
 
+        this.en_l_air = false;
+        this.dateDebutSaut = null;
         this.pseudo = pseudo;
         this.nombreTentatives = 0;
     }
@@ -101,6 +103,21 @@ class Jeu {
                 }
             }
         }
+    }
+    // Fonction pour faire sauter le joueur en changeant l'opacité de son sprite
+    sauter() {
+        // Si on est déjà en l'air, il ne faut pas perturber le saut actuel
+        if (this.joueurActuel.en_l_air === false) {
+            this.joueurActuel.en_l_air = true;
+            this.joueurActuel.dateDebutSaut = Date.now();
+        }
+    }
+    gérerSaut(temps_ms_écoulé_depuis_dernière_frame) {
+        // On récupère le niveau d'opacité qui correspond à l'altitude du joueur
+        // 1 -> le joueur est au sol, 0.3 -> le joueur est au sommet de son saut
+        let opacité = parseFloat(getComputedStyle(this.joueurActuel.sprite).opacity);
+        // À faire : gérer l'altitude avec une parabole, puis en effectuer une bijection sur [0.3, 1.0] pour l'opacité
+        console.log(opacité);
     }
     // Fonction pour mettre à jour la position du joueur en fonction des entrées clavier
     // x et y sont des incréments en pixels par seconde, et non des positions absolues
@@ -485,14 +502,22 @@ function changerJoueur(event) {
 
 // Fonction appelée quand on appuie sur une touche du clavier
 function gestionToucheClavier(event) { 
-    // Déjà on supprime le comportement par défaut des touches directionnelles pour éviter notamment le scrolling automatique de la page
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key) && jeu.renvoyerEtatCommencé() === true) {
+    const touchesPourLeJeu = [
+        "ArrowUp", 
+        "ArrowDown", 
+        "ArrowLeft", 
+        "ArrowRight",
+        "Space",
+        "ShiftRight"
+    ]
+    // On supprime le comportement par défaut des touches réservées au jeu pour éviter des actions involontaires sur la page
+    if (touchesPourLeJeu.includes(event.code) && jeu.renvoyerEtatCommencé() === true) {
         event.preventDefault();
     }
     if (event.type === appuiToucheType) {
-        touchesAppuyées.add(event.key); // On ajoute la touche appuyée au Set
+        touchesAppuyées.add(event.code); // On ajoute la touche appuyée au Set
     } else if (event.type === relâchementToucheType) {
-        touchesAppuyées.delete(event.key); // On supprime la touche relâchée du Set
+        touchesAppuyées.delete(event.code); // On supprime la touche relâchée du Set
     }
 }
 
@@ -510,6 +535,7 @@ document.addEventListener(relâchementToucheType, gestionToucheClavier);
 // SCRIPT DU CANEVAS
 // -------------------------------------------------------------------------------------------------------------------------
 
+// Fonction appellée dans la game loop à chaque frame pour s'occuper des inputs, n'est pas affiliée à un EventListener
 function gérerEntréesClavier(temps_ms_écoulé_depuis_dernière_frame) { 
     // On itère sur les touches appuyées pour gérer les mouvements du joueur
     touchesAppuyées.forEach(touche => {
@@ -526,6 +552,11 @@ function gérerEntréesClavier(temps_ms_écoulé_depuis_dernière_frame) {
                 break;
             case "ArrowRight":
                 jeu.incrémenterPostionJoueur(vitesseJoueur, 0, temps_ms_écoulé_depuis_dernière_frame); // Déplacement vers la droite
+                break;
+            case "Space":
+                jeu.sauter();
+                break;
+            case "ShiftRight":
                 break;
             default:
                 break;
@@ -556,6 +587,7 @@ function actualiserZoneJeu() {
     // On gère les entrées clavier pour déplacer le joueur
     gérerEntréesClavier(temps_écoulé);
     // Puis on gère les ennemis et leurs éventuelles collisions avec le joueur
+    jeu.gérerSaut(temps_écoulé);
     jeu.actualiserEnnemis(temps_écoulé);
 
     window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame

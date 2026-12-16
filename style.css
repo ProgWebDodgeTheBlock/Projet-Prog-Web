@@ -58,6 +58,7 @@ main {
 #chevalier {
     position: absolute;
     display : none;
+    opacity: 1;
 }
 
 #canvas-jeu {
