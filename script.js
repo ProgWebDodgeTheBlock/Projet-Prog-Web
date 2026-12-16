@@ -58,7 +58,7 @@ class Jeu {
         this.vitesseJoueur = 500; // Vitesse du joueur en pixels par seconde
         this.dateDernièreFrame = null;
         this.etat = "Non commencé";
-        this.difficulté = "Facile";
+        this.difficulté = difficulté;
         this.joueurActuel = new Joueur(pseudoJoueur);
         this.largeurZoneJeu = null;
         this.hauteurZoneJeu = null;
@@ -108,10 +108,25 @@ class Jeu {
         let cadence;
         switch (jeu.difficulté) {
         case "Facile":
-            cadence=0.01;
+            if ((this.etat=="En cours") && (Math.random()<0.015)) {
+                let new_ennemis= new Ennemi("bad_guy.png", 0, 90);
+                new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
+                jeu.ajouterEnnemi(new_ennemis);
+            }
             break;
         case "Moyen":
-            cadence=0.025;
+            if ((this.etat=="En cours") && (Math.random()<0.03)) {
+                if (Math.random()<0.5) {
+                    let new_ennemis= new Ennemi("bad_guy.png", 0, 100);
+                    new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
+                    jeu.ajouterEnnemi(new_ennemis);
+                }
+                else {
+                    let new_ennemis= new Ennemi("bad_guy.png", 150, 0);
+                    new_ennemis.apparaitre(0, jeu.hauteurZoneJeu*Math.random());
+                    jeu.ajouterEnnemi(new_ennemis);
+                }
+            }
             break;
         case "Difficile":
             cadence=0.06;
@@ -120,7 +135,7 @@ class Jeu {
 
         if ((this.etat=="En cours") && (Math.random()<cadence)) {
             let new_ennemis= new Ennemi("bad_guy.png", 0, 100);
-            new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0); // On fait apparaitre l'ennemi à gauche au millieu; // On fait apparaitre bob pour le test
+            new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
             jeu.ajouterEnnemi(new_ennemis);
         }
     }
@@ -606,9 +621,6 @@ function gérerEntréesClavier(temps_ms_écoulé_depuis_dernière_frame) {
     });
 }
 
-let bobapparu=false; //variable pour savoir si bob est apparu ou pas
-let bob = new Ennemi("bad_guy.png", 100, 0); //1er ennemis basic pour le test (il s'appelle bob)
-bob.modifierAccélération(1, 1); // On met l'accélération à va en bas a droite
 
 function actualiserZoneJeu() {
 
@@ -616,12 +628,6 @@ function actualiserZoneJeu() {
     if (jeu.renvoyerEtatCommencé() === false) {
         window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
         return;
-    }
-
-    if (!bobapparu) {
-        bob.apparaitre(0, jeu.hauteurZoneJeu/2); // On fait apparaitre l'ennemi à gauche au millieu; // On fait apparaitre bob pour le test
-        bobapparu = true; // On indique que bob est apparu pour ne pas le faire réapparaître à chaque frame
-        jeu.ajouterEnnemi(bob);
     }
     
     // Mesure du temps écoulé depuis la dernière frame pour gérer les mouvements du joueur
