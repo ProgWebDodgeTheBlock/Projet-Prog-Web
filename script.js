@@ -105,15 +105,15 @@ class Jeu {
         }
     }
     apparitionEnnemis() { //fonction qui fait apparaitre les ennemsi aléatoirement
-        switch (jeu.difficulté) {
-        case "Facile":
+        switch (jeu.difficulté) {//case en fonction de la difficulté
+        case "Facile"://uniquement depuis le haut, vitesse et taux de spawn faible
             if ((this.etat=="En cours") && (Math.random()<0.015)) {
                 let new_ennemis= new Ennemi("bad_guy.png", 0, 90);
                 new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
                 jeu.ajouterEnnemi(new_ennemis);
             }
             break;
-        case "Moyen":
+        case "Moyen": // 50% de haut en bas, 45% de gauche a droite et 5% de droite vers la gauche/bas, taux de spawn moyen
             if ((this.etat=="En cours") && (Math.random()<0.035)) {
                 let t=Math.random();
                 if (t<0.5) {
@@ -127,14 +127,14 @@ class Jeu {
                     jeu.ajouterEnnemi(new_ennemis);
                 }
                 else {
-                    let new_ennemis= new Ennemi("bad_guy.png", -150, -20);
-                    new_ennemis.modifierAccélération(-1,1);
+                    let new_ennemis= new Ennemi("bad_guy.png", -150, -25);
+                    new_ennemis.modifierAccélération(-1,3);
                     new_ennemis.apparaitre(jeu.largeurZoneJeu-50, jeu.hauteurZoneJeu*Math.random());
                     jeu.ajouterEnnemi(new_ennemis);
                 }
             }
             break;
-        case "Difficile":
+        case "Difficile": //uniquement de haut en bas, taux de spawn élevé
             if ((this.etat=="En cours") && (Math.random()<0.06)) {
                 let new_ennemis= new Ennemi("bad_guy.png", 0, 100);
                 new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
