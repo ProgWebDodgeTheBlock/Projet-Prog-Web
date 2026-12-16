@@ -74,6 +74,16 @@ main {
     transform: translate(-50%, -50%);
 }
 
+#game_over {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 4rem;
+    color: red;
+    display: none; 
+}
+
 #txt_difficulte {
     position: absolute;
     top: 75%;

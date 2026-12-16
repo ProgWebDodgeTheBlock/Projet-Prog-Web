@@ -200,6 +200,7 @@ class Jeu {
         this.viderListeEnnemis(); // On vide la liste des ennemis pour que leurs sprites soient supprimés du DOM
         jeu = new Jeu(jeu.joueurActuel.pseudo, jeu.difficulté); // On réinitialise le jeu avec le même joueur
         boutonStart.style.display = "block"; // On réaffiche le bouton de démarrage
+        gameOver.style.display = "block"; // On affiche le Game Over
         txtDifficulte.style.display = "block"; // On réaffiche l'affichage de la difficulté sur la zone de jeu
         // On remet l'Eventlistener du bouton start
         boutonStart.addEventListener(clickType, startGame);
@@ -444,6 +445,7 @@ formAccueilJoueur.addEventListener("submit", nommerJoueur);
 
 // Gestion des boutons
 const boutonStart = document.querySelector("#bouton-start");
+const gameOver = document.querySelector("#game_over");
 const txtDifficulte = document.querySelector("#txt_difficulte");
 const clickType = "click";
 const appuiToucheType = "keydown";
@@ -458,6 +460,7 @@ function startGame() {
     console.log("Le jeu a commencé !");
     boutonStart.removeEventListener(clickType, startGame); // On retire l'EventListener pour éviter de démarrer le jeu plusieurs fois
     boutonStart.style.display = "none"; // On cache le bouton de démarrage
+    gameOver.style.display = "none"; // On cache le Game Over (si affiché)
     txtDifficulte.style.display = "none"; // On cache l'affichage de la difficulté sur la zone de jeu 
     jeu.commencer(); // On indique que le jeu a commencé pour que la zone de jeu s'actualise
 }
