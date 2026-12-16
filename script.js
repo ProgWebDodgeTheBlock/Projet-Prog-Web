@@ -57,6 +57,8 @@ class Jeu {
     constructor(pseudoJoueur, difficulté = "Facile") {
         this.vitesseJoueur = 500; // Vitesse du joueur en pixels par seconde
         this.dateDernièreFrame = null;
+        this.dateLancement = null;
+        this.timer = document.querySelector('#timer');
         this.etat = "Non commencé";
         this.difficulté = difficulté;
         this.joueurActuel = new Joueur(pseudoJoueur);
@@ -217,8 +219,43 @@ class Jeu {
         this.dateDernièreFrame = maintenant;
         return temps_écoulé_depuis_dernière_frame;
     }
+    // Fonction qui met à jour le chronomètre affiché à l'écran
+    // À noter que cette fonction renvoie également ce chronomètre au format HH:MM:SS
+    gérerChrono() {
+        const temps_écoulé_sec = Math.round((Date.now() - this.dateLancement) / 1000);
+
+        let secondes = temps_écoulé_sec % 60;
+        if (secondes < 10) {
+            secondes = '0' + String(secondes);
+        }
+        else {
+            secondes = String(secondes);
+        }
+
+        let minutes = Math.floor(temps_écoulé_sec / 60) % 60;
+        if (minutes < 10) {
+            minutes = '0' + String(minutes);
+        }
+        else {
+            minutes = String(minutes);
+        }
+
+        let heures = Math.floor(temps_écoulé_sec / 3600) % 24;
+        if (heures < 10) {
+            heures = '0' + String(heures);
+        }
+        else {
+            heures = String(heures);
+        }
+
+        const texte_temps = `Temps : ${heures}:${minutes}:${secondes}`;
+        this.timer.textContent = texte_temps;
+
+        return texte_temps;
+    }
     commencer() {
         this.etat = "En cours";
+        this.dateLancement = Date.now();
         // On définit la largeur et la hauteur de la zone de jeu pour que le joueur ne puisse pas sortir de la zone de jeu
         const zoneJeu = document.querySelector("#zone-jeu");
         jeu.largeurZoneJeu = zoneJeu.clientWidth;
@@ -655,6 +692,7 @@ function actualiserZoneJeu() {
     gérerEntréesClavier(temps_écoulé);
     // Puis on gère les ennemis et leurs éventuelles collisions avec le joueur
     jeu.gérerSaut();
+    jeu.gérerChrono();
     jeu.actualiserEnnemis(temps_écoulé);
     jeu.apparitionEnnemis()
 
