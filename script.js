@@ -122,8 +122,8 @@ class Jeu {
         // On récupère le niveau d'opacité qui correspond à l'altitude du joueur
         // 1 -> le joueur est au sol, 0.3 -> le joueur est au sommet de son saut
         if (this.joueurActuel.en_l_air === true) {
-            const temps_écoulé_depuis_t0 = Date.now() - this.joueurActuel.dateDebutSaut;
-            let nouvelleOpacité = 1 - this.altitudeSaut(temps_écoulé_depuis_t0);
+            const temps_écoulé_depuis_t0 = Date.now() - this.joueurActuel.dateDebutSaut; // en ms
+            let nouvelleOpacité = 1 - this.altitudeSaut(temps_écoulé_depuis_t0 / 1000);
             // Il faut borner à l'opacité max, on ne va pas "sous terre" non plus
             if (nouvelleOpacité > 1) {
                 nouvelleOpacité = 1.0;
@@ -132,7 +132,7 @@ class Jeu {
                 this.joueurActuel.en_l_air = false;
             }
             // Enfin, on met à jour l'opacité dans le sprite du DOM
-            this.joueurActuel.sprite.opacity = nouvelleOpacité;
+            this.joueurActuel.sprite.style.opacity = nouvelleOpacité;
             console.log(nouvelleOpacité);
         }
     }
