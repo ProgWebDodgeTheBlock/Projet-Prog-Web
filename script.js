@@ -245,6 +245,12 @@ class Jeu {
         txtDifficulte.style.display = "block"; // On réaffiche l'affichage de la difficulté sur la zone de jeu
         // On remet l'Eventlistener du bouton start
         boutonStart.addEventListener(clickType, startGame);
+        // On réactive tous les boutons
+        // pour pouvoir éventuellement changer de joueur ou de difficulté entre 2 parties
+        const boutons = document.querySelectorAll("button");
+        for (const bouton of boutons) {
+            bouton.removeAttribute('disabled');
+        }
     }
     modifier_difficulté(difficulté) {
         this.difficulté = difficulté;
@@ -504,7 +510,14 @@ function startGame() {
     boutonStart.classList.add("re_start"); // On prépare affichage du bouton pour écran de Game Over
     boutonStart.classList.remove("premier_start"); // On retire le style du bouton initial
     gameOver.style.display = "none"; // On cache le texte Game Over (si il était affiché)
-    txtDifficulte.style.display = "none"; // On cache l'affichage de la difficulté sur la zone de jeu 
+    txtDifficulte.style.display = "none"; // On cache l'affichage de la difficulté sur la zone de jeu
+    
+    // On désactive tout les boutons, on ne va pas changer de joueur ou de difficulté en pleine partie
+    const boutons = document.querySelectorAll("button");
+    for (const bouton of boutons) {
+        bouton.setAttribute('disabled', 'true');
+        bouton.classList.add('rien-si-hover');
+    }
     jeu.commencer(); // On indique que le jeu a commencé pour que la zone de jeu s'actualise
 }
 
@@ -649,3 +662,4 @@ function actualiserZoneJeu() {
 }
 
 actualiserZoneJeu(); // On lance la boucle d'actualisation de la zone de jeu
+
