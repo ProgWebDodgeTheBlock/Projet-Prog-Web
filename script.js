@@ -112,12 +112,29 @@ class Jeu {
             this.joueurActuel.dateDebutSaut = Date.now();
         }
     }
-    gérerSaut(temps_ms_écoulé_depuis_dernière_frame) {
+    // Fonction donnant l'altitude du saut en fonction du temps
+    altitudeSaut(temps) {
+        // Je mets sous forme canonique pour qu'on voit bien les racines du polynômes (là où le sprite est au sol)
+        console.log("calculé");
+        return -2.8*(temps-0)*(temps-1);
+    }
+    gérerSaut() {
         // On récupère le niveau d'opacité qui correspond à l'altitude du joueur
         // 1 -> le joueur est au sol, 0.3 -> le joueur est au sommet de son saut
-        let opacité = parseFloat(getComputedStyle(this.joueurActuel.sprite).opacity);
-        // À faire : gérer l'altitude avec une parabole, puis en effectuer une bijection sur [0.3, 1.0] pour l'opacité
-        console.log(opacité);
+        if (this.joueurActuel.en_l_air === true) {
+            const temps_écoulé_depuis_t0 = Date.now() - this.joueurActuel.dateDebutSaut;
+            let nouvelleOpacité = 1 - this.altitudeSaut(temps_écoulé_depuis_t0);
+            // Il faut borner à l'opacité max, on ne va pas "sous terre" non plus
+            if (nouvelleOpacité > 1) {
+                nouvelleOpacité = 1.0;
+                // Si ça arrive, c'est accessoirement qu'on est revenu au sol et que le saut est terminé
+                this.joueurActuel.dateDebutSaut = null;
+                this.joueurActuel.en_l_air = false;
+            }
+            // Enfin, on met à jour l'opacité dans le sprite du DOM
+            this.joueurActuel.sprite.opacity = nouvelleOpacité;
+            console.log(nouvelleOpacité);
+        }
     }
     // Fonction pour mettre à jour la position du joueur en fonction des entrées clavier
     // x et y sont des incréments en pixels par seconde, et non des positions absolues
@@ -587,7 +604,7 @@ function actualiserZoneJeu() {
     // On gère les entrées clavier pour déplacer le joueur
     gérerEntréesClavier(temps_écoulé);
     // Puis on gère les ennemis et leurs éventuelles collisions avec le joueur
-    jeu.gérerSaut(temps_écoulé);
+    jeu.gérerSaut();
     jeu.actualiserEnnemis(temps_écoulé);
 
     window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
