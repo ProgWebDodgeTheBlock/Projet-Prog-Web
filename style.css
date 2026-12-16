@@ -79,7 +79,6 @@ main {
     left: 50%;
     transform: translate(-50%,-50%);
     font-size: 3rem;
-    color: #8fe95b;
 }
 
 #zone-paramètres {
@@ -137,6 +136,15 @@ main {
     gap: 10px;
 }
 
+.couleur_Facile {
+    color: #8fe95b;
+}
+.couleur_Moyen {
+    color: orange
+}
+.couleur_Difficile { 
+    color: red
+}
 
 #zone-classement {
     display: flex;

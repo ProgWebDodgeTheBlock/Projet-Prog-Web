@@ -89,8 +89,7 @@ class Jeu {
                     console.log(`Position joueur : (${this.joueurActuel.position.x}, ${this.joueurActuel.position.y})`);
                     console.log(`Position ennemi : (${ennemi.position.x}, ${ennemi.position.y})`);
                     // Alors c'est Game Over
-                    this.etat = "Game Over";
-                    this.viderListeEnnemis(); // On supprime tous les ennemis de la zone de jeu
+                    this.terminer();
                     return; // On sort de la fonction pour ne pas continuer à mettre à jour les ennemis
                 }
             }
@@ -160,6 +159,16 @@ class Jeu {
     }
     renvoyerEtatCommencé() {
         return this.etat === "En cours";
+    }
+    terminer() {
+        this.etat = "En attente de lancement";
+        this.joueurActuel.recentrerPosition(); // On recentre le joueur dans la zone de jeu
+        this.viderListeEnnemis(); // On vide la liste des ennemis pour que leurs sprites soient supprimés du DOM
+        jeu = new Jeu(jeu.joueurActuel.pseudo, jeu.difficulté); // On réinitialise le jeu avec le même joueur
+        boutonStart.style.display = "block"; // On réaffiche le bouton de démarrage
+        txtDifficulte.style.display = "block"; // On réaffiche l'affichage de la difficulté sur la zone de jeu
+        // On remet l'Eventlistener du bouton start
+        boutonStart.addEventListener(clickType, startGame);
     }
     modifier_difficulté(difficulté) {
         this.difficulté = difficulté;
@@ -428,6 +437,26 @@ function changerDifficulté(event) {
     const réponseFormulaire = document.querySelector('#form-difficulte input[name="difficulte"]:checked');
     const difficulté = réponseFormulaire.value;
 
+    // On met à jour le style et le texte de difficulté avec la réponse du formulaire
+    switch (difficulté) {
+        case "Facile":
+            txtDifficulte.classList.add("couleur_Facile");
+            txtDifficulte.classList.remove(`couleur_${txtDifficulte.textContent}`);
+            txtDifficulte.textContent = difficulté;
+            break;
+        case "Moyen":
+            txtDifficulte.classList.add("couleur_Moyen");
+            txtDifficulte.classList.remove(`couleur_${txtDifficulte.textContent}`);
+            txtDifficulte.textContent = difficulté;
+            break;
+        case "Difficile":
+            txtDifficulte.classList.add("couleur_Difficile");
+            txtDifficulte.classList.remove(`couleur_${txtDifficulte.textContent}`);
+            txtDifficulte.textContent = difficulté;
+            break;
+        default:
+            break;
+    }
     // On affiche la bonne difficulté sur la zone de jeu
     txtDifficulte.textContent = difficulté;
 
@@ -509,25 +538,6 @@ let bob = new Ennemi("bad_guy.png", 100, 0); //1er ennemis basic pour le test (i
 bob.modifierAccélération(1, 1); // On met l'accélération à va en bas a droite
 
 function actualiserZoneJeu() {
-    
-    // On vérifie si le jeu est terminé
-    if (jeu.etat === "Game Over") {
-        console.log("Game Over !");
-
-        jeu.joueurActuel.recentrerPosition(); // On recentre le joueur dans la zone de jeu
-        jeu = new Jeu(jeu.joueurActuel.pseudo, jeu.difficulté); // On réinitialise le jeu avec le même joueur
-
-        // Bob va renaître
-        bob = new Ennemi("bad_guy.png", 100, 0);
-        bob.modifierAccélération(1, 1);
-        bobapparu = false; // On réinitialise la variable pour que bob puisse réapparaître
-        boutonStart.style.display = "block"; // On réaffiche le bouton de démarrage
-        txtDifficulte.style.display = "block"; // On réaffiche l'affichage de la difficulté sur la zone de jeu
-        // On remet l'Eventlistener du bouton start
-        boutonStart.addEventListener(clickType, startGame);
-        window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
-        return;
-    }
 
     // On vérifie si le jeu a commencé, sinon on ne fait rien
     if (jeu.renvoyerEtatCommencé() === false) {
