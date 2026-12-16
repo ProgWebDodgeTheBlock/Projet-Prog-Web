@@ -85,7 +85,7 @@ class Jeu {
                     ennemi.position,
                     ennemi.sprite.width,
                     ennemi.sprite.height
-                ))
+                ) && !this.joueurActuel.en_l_air)
                 {
                     console.log("Collision avec l'ennemi !");
                     console.log(`Position joueur : (${this.joueurActuel.position.x}, ${this.joueurActuel.position.y})`);
