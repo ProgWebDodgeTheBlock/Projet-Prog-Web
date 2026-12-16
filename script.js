@@ -104,6 +104,26 @@ class Jeu {
             }
         }
     }
+    apparitionEnnemis() { //fonction qui fait apparaitre les ennemsi aléatoirement
+        let cadence;
+        switch (jeu.difficulté) {
+        case "Facile":
+            cadence=0.01;
+            break;
+        case "Moyen":
+            cadence=0.025;
+            break;
+        case "Difficile":
+            cadence=0.06;
+            break;
+        }
+
+        if ((this.etat=="En cours") && (Math.random()<cadence)) {
+            let new_ennemis= new Ennemi("bad_guy.png", 0, 100);
+            new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0); // On fait apparaitre l'ennemi à gauche au millieu; // On fait apparaitre bob pour le test
+            jeu.ajouterEnnemi(new_ennemis);
+        }
+    }
     // Fonction pour faire sauter le joueur en changeant l'opacité de son sprite
     sauter() {
         // Si on est déjà en l'air, il ne faut pas perturber le saut actuel
@@ -241,10 +261,10 @@ class Ennemi {
         this.position.y = y;
         this.enVie=true; 
         this.sprite = document.createElement("img");
-        this.sprite.src = "Images/" + this.image;
         this.sprite.width = 50;
         this.sprite.height = 50;
         this.sprite.style.position = "absolute";
+        this.sprite.src = "Images/" + this.image;
         const zoneJeu = document.querySelector("#zone-jeu");
         zoneJeu.appendChild(this.sprite);
     }
@@ -611,6 +631,7 @@ function actualiserZoneJeu() {
     // Puis on gère les ennemis et leurs éventuelles collisions avec le joueur
     jeu.gérerSaut();
     jeu.actualiserEnnemis(temps_écoulé);
+    jeu.apparitionEnnemis()
 
     window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
 }
