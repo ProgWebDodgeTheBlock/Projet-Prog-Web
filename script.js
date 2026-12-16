@@ -513,13 +513,13 @@ function changerJoueur(event) {
     const réponseFormulaire = document.querySelector('#form-changer-joueur input[id="pseudo"]');
     const pseudo = réponseFormulaire.value;
 
+    //on met a jour le nom
+    jeu.modifierJoueurActuel(pseudo);
+
     // On affiche le bon nom
     const txtnom=document.querySelector('#acceuil_joueur');
     let nouvnom=`Hey ${jeu.recupererPseudoJoueurActuel()} ! `;
     txtnom.textContent=nouvnom;
-    //on met a jour le nom
-    jeu.modifierJoueurActuel(pseudo);
-
 }
 
 // Fonction appelée quand on appuie sur une touche du clavier
