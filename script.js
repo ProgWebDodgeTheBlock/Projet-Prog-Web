@@ -26,8 +26,39 @@ function collisionDetectee(position1, largeur1, hauteur1, position2, largeur2, h
     return !interVallesDisjoints(x1, x1+w1, x2, x2+w2) && !interVallesDisjoints(y1, y1+h1, y2, y2+h2);
 }
 
+// Fonction qui convertit un chrono brut en ms en une string au format HH:MM:SS
+function chronoFormatPrésentable(chrono_ms) {
+    const chrono_sec = Math.round(chrono_ms / 1000);
+
+    let secondes = chrono_sec % 60;
+    if (secondes < 10) {
+        secondes = '0' + String(secondes);
+    }
+    else {
+        secondes = String(secondes);
+    }
+
+    let minutes = Math.floor(chrono_sec / 60) % 60;
+    if (minutes < 10) {
+        minutes = '0' + String(minutes);
+    }
+    else {
+        minutes = String(minutes);
+    }
+
+    let heures = Math.floor(chrono_sec / 3600) % 24;
+    if (heures < 10) {
+        heures = '0' + String(heures);
+    }
+    else {
+        heures = String(heures);
+    }
+
+    return `${heures}:${minutes}:${secondes}`;
+}
+
 class Joueur {
-    constructor(pseudo) {
+    constructor(pseudo, nombreTentatives = 0) {
         this.position = new Position(0, 0);
         // On se renseigne sur le sprite choisi
         this.sprite = document.querySelector('#chevalier');
@@ -38,8 +69,11 @@ class Joueur {
 
         this.en_l_air = false;
         this.dateDebutSaut = null;
+
+        this.valeur_score = 0;
+        this.valeur_chrono = '00:00:00';
         this.pseudo = pseudo;
-        this.nombreTentatives = 0;
+        this.nombreTentatives = nombreTentatives;
     }
     recentrerPosition() {
         this.position.x = (jeu.largeurZoneJeu - this.largeur_sprite) / 2;
@@ -54,17 +88,18 @@ class Joueur {
 
 class Jeu {
     // Cette classe n'a pour vocation de n'avoir qu'une seule instanciation globale
-    constructor(pseudoJoueur, difficulté = "Facile") {
+    constructor(pseudoJoueur, difficulté = "Facile", nombreTentatives = 0) {
         this.vitesseJoueur = 500; // Vitesse du joueur en pixels par seconde
         this.dateDernièreFrame = null;
-        this.dateLancement = null;
-        this.timer = document.querySelector('#timer');
         this.etat = "Non commencé";
         this.difficulté = difficulté;
-        this.joueurActuel = new Joueur(pseudoJoueur);
+        this.joueurActuel = new Joueur(pseudoJoueur, nombreTentatives);
         this.largeurZoneJeu = null;
         this.hauteurZoneJeu = null;
         this.listeEnnemis = [];
+        this.dateLancementChrono = null;
+        this.selecteur_chrono = document.querySelector('#chrono');
+        this.selecteur_score = document.querySelector('#score');
     }
     ajouterEnnemi(ennemi) {
         this.listeEnnemis.push(ennemi);
@@ -89,9 +124,6 @@ class Jeu {
                     ennemi.sprite.height
                 ) && !this.joueurActuel.en_l_air)
                 {
-                    console.log("Collision avec l'ennemi !");
-                    console.log(`Position joueur : (${this.joueurActuel.position.x}, ${this.joueurActuel.position.y})`);
-                    console.log(`Position ennemi : (${ennemi.position.x}, ${ennemi.position.y})`);
                     // Alors c'est Game Over
                     this.terminer();
                     return; // On sort de la fonction pour ne pas continuer à mettre à jour les ennemis
@@ -158,7 +190,6 @@ class Jeu {
     // Fonction donnant l'altitude du saut en fonction du temps
     altitudeSaut(temps) {
         // Je mets sous forme canonique pour qu'on voit bien les racines du polynômes (là où le sprite est au sol)
-        console.log("calculé");
         return -2.8*(temps-0)*(temps-1);
     }
     gérerSaut() {
@@ -176,7 +207,6 @@ class Jeu {
             }
             // Enfin, on met à jour l'opacité dans le sprite du DOM
             this.joueurActuel.sprite.style.opacity = nouvelleOpacité;
-            console.log(nouvelleOpacité);
         }
     }
     // Fonction pour mettre à jour la position du joueur en fonction des entrées clavier
@@ -212,7 +242,7 @@ class Jeu {
         this.joueurActuel.sprite.style.transform = `translate(${this.joueurActuel.position.x}px, ${this.joueurActuel.position.y}px)`;
 
     }
-    // Renvoie également le temps écoulé depuis la dernière frame pour gérer les mouvements du joueur
+    // Renvoie également le temps écoulé en ms depuis la dernière frame pour gérer les mouvements du joueur
     actualiserTempsDepuisDernièreFrame() {
         const maintenant = Date.now();
         const temps_écoulé_depuis_dernière_frame = maintenant - this.dateDernièreFrame;
@@ -220,42 +250,35 @@ class Jeu {
         return temps_écoulé_depuis_dernière_frame;
     }
     // Fonction qui met à jour le chronomètre affiché à l'écran
-    // À noter que cette fonction renvoie également ce chronomètre au format HH:MM:SS
-    gérerChrono() {
-        const temps_écoulé_sec = Math.round((Date.now() - this.dateLancement) / 1000);
-
-        let secondes = temps_écoulé_sec % 60;
-        if (secondes < 10) {
-            secondes = '0' + String(secondes);
-        }
-        else {
-            secondes = String(secondes);
-        }
-
-        let minutes = Math.floor(temps_écoulé_sec / 60) % 60;
-        if (minutes < 10) {
-            minutes = '0' + String(minutes);
-        }
-        else {
-            minutes = String(minutes);
-        }
-
-        let heures = Math.floor(temps_écoulé_sec / 3600) % 24;
-        if (heures < 10) {
-            heures = '0' + String(heures);
-        }
-        else {
-            heures = String(heures);
+    afficherChrono() {
+        const temps_depuis_lancement_chrono = Date.now() - this.dateLancementChrono;
+        this.selecteur_chrono.textContent = 'Temps : ' + chronoFormatPrésentable(temps_depuis_lancement_chrono);
+        this.joueurActuel.valeur_chrono = temps_depuis_lancement_chrono;
+    }
+    afficherScore(temps_ms_écoulé_depuis_dernière_frame) {
+        const augmentation_score_par_sec = 50;
+        
+        let coef_difficulté = null;
+        switch (this.difficulté) {
+            case 'Facile':
+                coef_difficulté = 0.5;
+                break;
+            case 'Moyen':
+                coef_difficulté = 1;
+                break;
+            case 'Difficile':
+                coef_difficulté = 2;
+                break;
+            default:
+                coef_difficulté = 1;
         }
 
-        const texte_temps = `Temps : ${heures}:${minutes}:${secondes}`;
-        this.timer.textContent = texte_temps;
-
-        return texte_temps;
+        this.joueurActuel.valeur_score += (temps_ms_écoulé_depuis_dernière_frame / 1000) * augmentation_score_par_sec * coef_difficulté;
+        this.selecteur_score.textContent = `Score : ${Math.floor(this.joueurActuel.valeur_score)}`;
     }
     commencer() {
         this.etat = "En cours";
-        this.dateLancement = Date.now();
+        this.dateLancementChrono = Date.now();
         // On définit la largeur et la hauteur de la zone de jeu pour que le joueur ne puisse pas sortir de la zone de jeu
         const zoneJeu = document.querySelector("#zone-jeu");
         jeu.largeurZoneJeu = zoneJeu.clientWidth;
@@ -274,9 +297,15 @@ class Jeu {
     }
     terminer() {
         this.etat = "En attente de lancement";
-        this.joueurActuel.recentrerPosition(); // On recentre le joueur dans la zone de jeu
+
         this.viderListeEnnemis(); // On vide la liste des ennemis pour que leurs sprites soient supprimés du DOM
-        jeu = new Jeu(jeu.joueurActuel.pseudo, jeu.difficulté); // On réinitialise le jeu avec le même joueur
+
+        const tentativeEffectuée = new Tentative(this.joueurActuel);
+        tentativeEffectuée.ajouter();
+
+        // On réinitialise le jeu avec le même joueur
+        jeu = new Jeu(jeu.joueurActuel.pseudo, jeu.difficulté, jeu.joueurActuel.nombreTentatives);
+
         boutonStart.style.display = "block"; // On réaffiche le bouton de démarrage
         gameOver.style.display = "block"; // On affiche le texte Game Over
         txtDifficulte.style.display = "block"; // On réaffiche l'affichage de la difficulté sur la zone de jeu
@@ -289,6 +318,7 @@ class Jeu {
             bouton.removeAttribute('disabled');
             bouton.classList.remove('rien-si-hover');
         }
+
     }
     modifier_difficulté(difficulté) {
         this.difficulté = difficulté;
@@ -310,7 +340,6 @@ class Jeu {
 
 class Ennemi {
     constructor(image, vitx, vity) { // vitx et vity sont les vitesses de l'ennemi, elle indique une direction en ligne droite
-        console.log("Création d'un ennemi");
         this.position = new Position(0, 0);
         this.image = image;
         this.sprite = null; //On crée l'ennemis après avec une méthode qui va créer le sprite et l'ajouter au DOM
@@ -442,10 +471,11 @@ function reordonnerClassement() {
 
 
 class Tentative {
-    constructor(Joueur, temps, score) {
-        this.Joueur = Joueur;
-        this.temps = temps;
-        this.score = score;
+    constructor(joueur) {
+        this.pseudo = joueur.pseudo;
+        this.temps = chronoFormatPrésentable(joueur.valeur_chrono);
+        this.score = Math.floor(joueur.valeur_score);
+        this.numeroTentative = joueur.recupererProchaineTentative();
     }
     ajouter() {
         // Ajout d'une nouvelle ligne de tentative dans la table de classement
@@ -456,8 +486,8 @@ class Tentative {
         const colonneScore = document.createElement("td");
         const colonneTemps = document.createElement("td");
 
-        colonnePseudo.textContent = this.Joueur.pseudo;
-        colonneNumTentative.textContent = this.Joueur.recupererProchaineTentative();
+        colonnePseudo.textContent = this.pseudo;
+        colonneNumTentative.textContent = this.numeroTentative;
         colonneTemps.textContent = this.temps;
         colonneScore.textContent = this.score;
 
@@ -509,12 +539,6 @@ function nommerJoueur(event) {
     const divAccueil = document.querySelector('#accueil-joueur');
     divAccueil.remove(); // On supprime la section d'accueil qui ne sert plus à rien
     main.style.display = 'grid'; // On rétablit le style de main
-
-    // débuggage
-    console.log("Largeur zone de jeu : ", jeu.largeurZoneJeu, "Hauteur zone de jeu : ", jeu.hauteurZoneJeu);
-
-    // débuggage
-    console.log("Position initiale du joueur : ", jeu.joueurActuel.position.x, jeu.joueurActuel.position.y);
 
     // Et on change la couleur aussi tant qu'à faire
     document.body.style.background = "radial-gradient(circle, #4400ff, #bebeba)";
@@ -593,7 +617,6 @@ function changerDifficulté(event) {
 
     // Et on modifie la difficulté du jeu
     jeu.modifier_difficulté(difficulté);
-    console.log(jeu.recupererDifficulté());
 
 }
 
@@ -687,13 +710,24 @@ function actualiserZoneJeu() {
         return;
     }
     
-    // Mesure du temps écoulé depuis la dernière frame pour gérer les mouvements du joueur
+    // Mesure du temps écoulé en ms depuis la dernière frame pour gérer les mouvements du joueur
     const temps_écoulé = jeu.actualiserTempsDepuisDernièreFrame();
     // On gère les entrées clavier pour déplacer le joueur
     gérerEntréesClavier(temps_écoulé);
     // Puis on gère les ennemis et leurs éventuelles collisions avec le joueur
     jeu.gérerSaut();
-    jeu.gérerChrono();
+
+    // Utilisation d'un timeout pour réduire la fréquence d'affichage et améliorer les perf
+    // Car contrairement aux ennemis, on n'a pas besoin d'actualiser le temps et le score toutes les frames
+    setTimeout(() => {
+        // Pour être sûr que le Timeout ne soit pas rappelé après un gameover
+        if (jeu.renvoyerEtatCommencé() === true) {
+            jeu.afficherChrono();
+            jeu.afficherScore(temps_écoulé);
+        }
+        
+    }, 250)
+    
     jeu.actualiserEnnemis(temps_écoulé);
     jeu.apparitionEnnemis()
 
