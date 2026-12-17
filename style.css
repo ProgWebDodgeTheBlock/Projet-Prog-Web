@@ -44,6 +44,12 @@ main {
     align-items: start;                  
 }
 
+#zone-description p {
+    text-align: center;
+    margin-left: 10%;
+    margin-right: 10%;
+}
+
 #zone-jeu {
     width: 700px;
     height: 500px;
@@ -85,12 +91,13 @@ main {
 
 #game_over {
     position: absolute;
-    top: 15%;
+    top: 30%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 4rem;
+    font-size: 3rem;
     color: red;
     display: none; 
+    padding: 20px;
 }
 
 #txt_difficulte {
