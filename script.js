@@ -150,7 +150,7 @@ class Jeu {
         case "Moyen": // 50% de haut en bas, 45% de gauche a droite et 5% de droite vers la gauche/bas, taux de spawn moyen
             if ((this.etat=="En cours") && (Math.random()<0.035)) {
                 let t=Math.random();
-                if (t<0.5) {
+                if (t<0.50) {
                     let new_ennemis= new Ennemi("F.jpeg", 0, 100);
                     new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
                     jeu.ajouterEnnemi(new_ennemis);
@@ -161,9 +161,9 @@ class Jeu {
                     jeu.ajouterEnnemi(new_ennemis);
                 }
                 else {
-                    let new_ennemis= new Ennemi("F.jpeg", -150, -25);
-                    new_ennemis.modifierAccélération(-1,3);
-                    new_ennemis.apparaitre(jeu.largeurZoneJeu-50, jeu.hauteurZoneJeu*Math.random());
+                    let new_ennemis= new Boss("F.jpeg", -150, -25); // Trajectoire d'en bas à droite à en haut à gauche
+                    //new_ennemis.modifierAccélération(-1,3);
+                    new_ennemis.apparaitre(jeu.largeurZoneJeu-new_ennemis.largeur, jeu.hauteurZoneJeu*Math.random());
                     jeu.ajouterEnnemi(new_ennemis);
                 }
             }
@@ -339,24 +339,26 @@ class Jeu {
 }
 
 class Ennemi {
-    constructor(image, vitx, vity) { // vitx et vity sont les vitesses de l'ennemi, elle indique une direction en ligne droite
+    constructor(image, vitx, vity, patterne = null) { // vitx et vity sont les vitesses de l'ennemi, elle indique une direction en ligne droite
         this.position = new Position(0, 0);
         this.image = image;
+        this.hauteur = 50;
+        this.largeur = 50;
         this.sprite = null; //On crée l'ennemis après avec une méthode qui va créer le sprite et l'ajouter au DOM
         this.vitx = vitx;
         this.vity = vity;
         this.accx = 0; // Accélération en x
         this.accy = 0; // Accélération en y, initialisé a 0 actuellement, pourra être modifier
+        this.patterne = patterne; // L'actualisation de l'ennemi varie selon son paterne
         this.enVie=false; //comence à false, sera mis à true quand l'ennemi apparait, puis re a false quand il disparait
-
     }
     apparaitre(x,y) {
         this.position.x = x;
         this.position.y = y;
         this.enVie=true; 
         this.sprite = document.createElement("img");
-        this.sprite.width = 50;
-        this.sprite.height = 50;
+        this.sprite.width = this.largeur;
+        this.sprite.height = this.hauteur;
         this.sprite.style.position = "absolute";
         this.sprite.src = "Images/" + this.image;
         const zoneJeu = document.querySelector("#zone-jeu");
@@ -369,15 +371,22 @@ class Ennemi {
     actualiser(temps_ms_écoulé_depuis_dernière_frame) { //Recracher depuis les déplacement du joueur
         let x;
         let y;
-        x = this.vitx * (temps_ms_écoulé_depuis_dernière_frame / 1000);
-        y = this.vity * (temps_ms_écoulé_depuis_dernière_frame / 1000);
-        // On met à jour la position de l'ennemi
-        this.position.x += x;
-        this.position.y += y;
-        //on met a jour la vitesse de l'ennemi en fonction de l'accélération
-        this.vitx += this.accx
-        this.vity += this.accy
 
+        switch (this.patterne) {
+
+            default:
+                x = this.vitx * (temps_ms_écoulé_depuis_dernière_frame / 1000);
+                y = this.vity * (temps_ms_écoulé_depuis_dernière_frame / 1000);
+                // On met à jour la position de l'ennemi
+                this.position.x += x;
+                this.position.y += y;
+                //on met a jour la vitesse de l'ennemi en fonction de l'accélération
+                this.vitx += this.accx
+                this.vity += this.accy
+
+                break;
+        }
+        
         // Cas où l'ennemi dépasse la zone de jeu
         if (this.position.x < 0 || this.position.x > jeu.largeurZoneJeu - this.sprite.width || this.position.y < 0 || this.position.y > jeu.hauteurZoneJeu - this.sprite.height) {
             this.disparaitre();
@@ -392,6 +401,17 @@ class Ennemi {
     modifierVitesse(vitx, vity) {
         this.vitx = vitx;
         this.vity = vity;
+    }
+}
+
+// Boss hérite d'Ennemi
+class Boss extends Ennemi {
+    constructor(image, vitx, vity, patterne = null) {
+        // On initialise le constructeur parent avant
+        super(image, vitx, vity, patterne = null);
+        // Le boss est plus gros, ajout par rapport à la classe parente
+        this.largeur = 3*this.largeur;
+        this.hauteur = 3*this.hauteur;
     }
 }
 
