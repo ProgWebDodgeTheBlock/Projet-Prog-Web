@@ -142,7 +142,7 @@ class Jeu {
         switch (jeu.difficulté) {//case en fonction de la difficulté
         case "Facile"://uniquement depuis le haut, vitesse et taux de spawn faible
             if ((this.etat=="En cours") && (Math.random()<0.015)) {
-                let new_ennemis= new Ennemi("bad_guy.png", 0, 90);
+                let new_ennemis= new Ennemi("F.jpeg", 0, 90);
                 new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
                 jeu.ajouterEnnemi(new_ennemis);
             }
@@ -151,17 +151,17 @@ class Jeu {
             if ((this.etat=="En cours") && (Math.random()<0.035)) {
                 let t=Math.random();
                 if (t<0.5) {
-                    let new_ennemis= new Ennemi("bad_guy.png", 0, 100);
+                    let new_ennemis= new Ennemi("F.jpeg", 0, 100);
                     new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
                     jeu.ajouterEnnemi(new_ennemis);
                 }
                 else if (t<0.95) {
-                    let new_ennemis= new Ennemi("bad_guy.png", 150, 0);
+                    let new_ennemis= new Ennemi("F.jpeg", 150, 0);
                     new_ennemis.apparaitre(0, jeu.hauteurZoneJeu*Math.random());
                     jeu.ajouterEnnemi(new_ennemis);
                 }
                 else {
-                    let new_ennemis= new Ennemi("bad_guy.png", -150, -25);
+                    let new_ennemis= new Ennemi("F.jpeg", -150, -25);
                     new_ennemis.modifierAccélération(-1,3);
                     new_ennemis.apparaitre(jeu.largeurZoneJeu-50, jeu.hauteurZoneJeu*Math.random());
                     jeu.ajouterEnnemi(new_ennemis);
@@ -170,7 +170,7 @@ class Jeu {
             break;
         case "Difficile": //uniquement de haut en bas, taux de spawn élevé
             if ((this.etat=="En cours") && (Math.random()<0.06)) {
-                let new_ennemis= new Ennemi("bad_guy.png", 0, 100);
+                let new_ennemis= new Ennemi("F.jpeg", 0, 100);
                 new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
                 jeu.ajouterEnnemi(new_ennemis);
             }
