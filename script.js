@@ -390,7 +390,19 @@ class Ennemi {
     // il est apparu. 0.3 au début, et 1 à la fin
     opacitéProgressive(temps_écoulé_ms) {
         const temps_écoulé_sec = temps_écoulé_ms / 1000;
-        const nouvelleOpacité = temps_écoulé_sec + 0.3;
+        let nouvelleOpacité = null;
+
+        switch (jeu.difficulté) {
+            case 'Facile':
+                nouvelleOpacité = temps_écoulé_sec + 0.3;
+                break;
+            case 'Moyen':
+                nouvelleOpacité = 1.7*temps_écoulé_sec + 0.3;
+                break;
+            default:
+                nouvelleOpacité = 1.3*temps_écoulé_sec + 0.3;
+                break;
+        }
         if (nouvelleOpacité > 1) {
             return 1.0;
         }
