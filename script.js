@@ -122,7 +122,7 @@ class Jeu {
                     ennemi.position,
                     ennemi.sprite.width,
                     ennemi.sprite.height
-                ) && !this.joueurActuel.en_l_air)
+                ) && !this.joueurActuel.en_l_air && ennemi.sprite.style.opacity == 1.0)
                 {
                     // Alors c'est Game Over
                     this.terminer();
@@ -143,7 +143,7 @@ class Jeu {
         case "Facile"://uniquement depuis le haut, vitesse et taux de spawn faible
             if ((this.etat=="En cours") && (Math.random()<0.015)) {
                 let new_ennemis= new Ennemi("F.jpeg", 0, 90);
-                new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
+                new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
                 jeu.ajouterEnnemi(new_ennemis);
             }
             break;
@@ -152,18 +152,18 @@ class Jeu {
                 let t=Math.random();
                 if (t<0.50) {
                     let new_ennemis= new Ennemi("F.jpeg", 0, 100);
-                    new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
+                    new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
                     jeu.ajouterEnnemi(new_ennemis);
                 }
                 else if (t<0.95) {
                     let new_ennemis= new Ennemi("F.jpeg", 150, 0);
-                    new_ennemis.apparaitre(0, jeu.hauteurZoneJeu*Math.random());
+                    new_ennemis.apparaitre(0, (jeu.hauteurZoneJeu - new_ennemis.hauteur)*Math.random());
                     jeu.ajouterEnnemi(new_ennemis);
                 }
                 else {
                     let new_ennemis= new Boss("F.jpeg", -150, -25); // Trajectoire d'en bas à droite à en haut à gauche
                     //new_ennemis.modifierAccélération(-1,3);
-                    new_ennemis.apparaitre(jeu.largeurZoneJeu-new_ennemis.largeur, jeu.hauteurZoneJeu*Math.random());
+                    new_ennemis.apparaitre(jeu.largeurZoneJeu-new_ennemis.largeur, (jeu.hauteurZoneJeu - new_ennemis.hauteur)*Math.random());
                     jeu.ajouterEnnemi(new_ennemis);
                 }
             }
@@ -171,7 +171,7 @@ class Jeu {
         case "Difficile": //uniquement de haut en bas, taux de spawn élevé
             if ((this.etat=="En cours") && (Math.random()<0.06)) {
                 let new_ennemis= new Ennemi("F.jpeg", 0, 100);
-                new_ennemis.apparaitre(jeu.largeurZoneJeu*Math.random(), 0);
+                new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
                 jeu.ajouterEnnemi(new_ennemis);
             }
             break;
@@ -190,7 +190,21 @@ class Jeu {
     // Fonction donnant l'altitude du saut en fonction du temps
     altitudeSaut(temps) {
         // Je mets sous forme canonique pour qu'on voit bien les racines du polynômes (là où le sprite est au sol)
-        return -2.8*(temps-0)*(temps-1);
+        switch (this.difficulté) {
+            case "Facile":
+                return -2.8*(temps-0)*(temps-1);
+                break;
+            case "Moyen":
+                return (-70/9)*(temps-0)*(temps-0.6);
+                break;
+            case "Difficile":
+                return -17.5*(temps-0)*(temps-0.4);
+                break;
+            default:
+                return -2.8*(temps-0)*(temps-1);
+                break;
+        }
+        
     }
     gérerSaut() {
         // On récupère le niveau d'opacité qui correspond à l'altitude du joueur
@@ -340,6 +354,7 @@ class Jeu {
 
 class Ennemi {
     constructor(image, vitx, vity, patterne = null) { // vitx et vity sont les vitesses de l'ennemi, elle indique une direction en ligne droite
+        this.dateApparition = null;
         this.position = new Position(0, 0);
         this.image = image;
         this.hauteur = 50;
@@ -353,6 +368,7 @@ class Ennemi {
         this.enVie=false; //comence à false, sera mis à true quand l'ennemi apparait, puis re a false quand il disparait
     }
     apparaitre(x,y) {
+        this.dateApparition = Date.now();
         this.position.x = x;
         this.position.y = y;
         this.enVie=true; 
@@ -361,6 +377,8 @@ class Ennemi {
         this.sprite.height = this.hauteur;
         this.sprite.style.position = "absolute";
         this.sprite.src = "Images/" + this.image;
+        this.sprite.style.opacity = this.opacitéProgressive(0);
+        this.sprite.style.transform = `translate(${this.position.x}px, ${this.position.y}px)`;
         const zoneJeu = document.querySelector("#zone-jeu");
         zoneJeu.appendChild(this.sprite);
     }
@@ -368,10 +386,25 @@ class Ennemi {
         this.sprite.remove();
         this.enVie=false;
     }
+    // Fonction qui renvoit la valeur d'opacité de l'ennemi en fonction du temps depuis lequel
+    // il est apparu. 0.3 au début, et 1 à la fin
+    opacitéProgressive(temps_écoulé_ms) {
+        const temps_écoulé_sec = temps_écoulé_ms / 1000;
+        const nouvelleOpacité = temps_écoulé_sec + 0.3;
+        if (nouvelleOpacité > 1) {
+            return 1.0;
+        }
+        else {
+            return nouvelleOpacité;
+        }
+    }
     actualiser(temps_ms_écoulé_depuis_dernière_frame) { //Recracher depuis les déplacement du joueur
         let x;
         let y;
 
+        // On met à jour l'opacité du sprite de l'ennemi en fonction du temps depuis son apparition
+        this.sprite.style.opacity = this.opacitéProgressive(Date.now() - this.dateApparition);
+        // L'ennemi aura un comportement différent selon son patterne
         switch (this.patterne) {
 
             default:
@@ -388,7 +421,11 @@ class Ennemi {
         }
         
         // Cas où l'ennemi dépasse la zone de jeu
-        if (this.position.x < 0 || this.position.x > jeu.largeurZoneJeu - this.sprite.width || this.position.y < 0 || this.position.y > jeu.hauteurZoneJeu - this.sprite.height) {
+        const horsZone = this.position.x < 0
+            || this.position.x > jeu.largeurZoneJeu - this.sprite.width
+            || this.position.y < 0
+            || this.position.y > jeu.hauteurZoneJeu - this.sprite.height;
+        if (horsZone && Number(this.sprite.style.opacity) >= 1) {
             this.disparaitre();
         }
         // Enfin, la phase de mise à jour du sélecteur du DOM
@@ -755,4 +792,3 @@ function actualiserZoneJeu() {
 }
 
 actualiserZoneJeu(); // On lance la boucle d'actualisation de la zone de jeu
-
