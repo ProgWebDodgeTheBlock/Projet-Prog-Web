@@ -50,6 +50,18 @@ main {
     margin-right: 10%;
 }
 
+#div-vies {
+    display: grid;
+    grid-template-columns: 1fr auto auto 1fr;
+    gap: 1px;
+    align-items: start;   
+}
+
+.coeur {
+    width:  50px;
+    height: 50px;
+}
+
 #zone-jeu {
     width: 700px;
     height: 500px;

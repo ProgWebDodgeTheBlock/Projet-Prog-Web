@@ -69,6 +69,9 @@ class Joueur {
 
         this.en_l_air = false;
         this.dateDebutSaut = null;
+        this.touché = false;
+        this.nombreVies = 3;
+        this.dateDebutInvul = null;
 
         this.valeur_score = 0;
         this.valeur_chrono = '00:00:00';
@@ -121,12 +124,25 @@ class Jeu {
                     this.joueurActuel.sprite.height,
                     ennemi.position,
                     ennemi.sprite.width,
-                    ennemi.sprite.height
-                ) && !this.joueurActuel.en_l_air && ennemi.sprite.style.opacity == 1.0)
+                    ennemi.sprite.height) 
+                && !this.joueurActuel.en_l_air 
+                && ennemi.sprite.style.opacity == 1.0
+                && this.joueurActuel.touché == false
+                )
                 {
-                    // Alors c'est Game Over
-                    this.terminer();
-                    return; // On sort de la fonction pour ne pas continuer à mettre à jour les ennemis
+                    if (this.joueurActuel.nombreVies > 0) {
+                        this.nombreVies--;
+                        this.joueurActuel.touché = true;
+                        this.dateDebutInvul = Date.now();
+                        const selecteurVies = document.querySelector('#div-vies img');
+                        selecteurVies.remove();
+                    }
+                    else {
+                        // Sinon c'est Game Over
+                        this.terminer();
+                        return; // On sort de la fonction pour ne pas continuer à mettre à jour les ennemis
+                    }
+                    
                 }
             }
             else {
@@ -205,6 +221,15 @@ class Jeu {
                 break;
         }
         
+    }
+    valeur_invulnérabilité(temps_ms) {
+        let temps_sec = temps_ms / 1000;
+        // TO DO
+    }
+    gérerInvulnérabilité() {
+        if (this.joueurActuel.touché) {
+
+        }
     }
     gérerSaut() {
         // On récupère le niveau d'opacité qui correspond à l'altitude du joueur
