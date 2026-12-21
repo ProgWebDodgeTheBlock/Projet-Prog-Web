@@ -130,19 +130,17 @@ class Jeu {
                 && this.joueurActuel.touché == false
                 )
                 {
-                    if (this.joueurActuel.nombreVies > 0) {
-                        this.nombreVies--;
-                        this.joueurActuel.touché = true;
-                        this.dateDebutInvul = Date.now();
-                        const selecteurVies = document.querySelector('#div-vies img');
-                        selecteurVies.remove();
+                    this.joueurActuel.nombreVies--;
+                    this.joueurActuel.touché = true;
+                    this.joueurActuel.dateDebutInvul = Date.now();
+                    const coeur = document.querySelector('#div-vies img');
+                    if (coeur) {
+                        coeur.remove();
                     }
-                    else {
-                        // Sinon c'est Game Over
+                    if (this.joueurActuel.nombreVies <= 0) {
                         this.terminer();
-                        return; // On sort de la fonction pour ne pas continuer à mettre à jour les ennemis
+                        return;
                     }
-                    
                 }
             }
             else {
@@ -227,10 +225,17 @@ class Jeu {
         // TO DO
     }
     gérerInvulnérabilité() {
-        if (this.joueurActuel.touché) {
-
+        const j = this.joueurActuel;
+        if (!j.touché) return;
+        if (Date.now() - j.dateDebutInvul > 1500) {
+            j.touché = false;
+            j.sprite.style.visibility = "visible";
+        } else {
+            j.sprite.style.visibility = Math.floor(Date.now() / 100) % 2 ? "hidden" : "visible";
         }
     }
+
+        
     gérerSaut() {
         // On récupère le niveau d'opacité qui correspond à l'altitude du joueur
         // 1 -> le joueur est au sol, 0.3 -> le joueur est au sommet de son saut
@@ -810,6 +815,7 @@ function actualiserZoneJeu() {
     gérerEntréesClavier(temps_écoulé);
     // Puis on gère les ennemis et leurs éventuelles collisions avec le joueur
     jeu.gérerSaut();
+    jeu.gérerInvulnérabilité();
 
     // Utilisation d'un timeout pour réduire la fréquence d'affichage et améliorer les perf
     // Car contrairement aux ennemis, on n'a pas besoin d'actualiser le temps et le score toutes les frames
