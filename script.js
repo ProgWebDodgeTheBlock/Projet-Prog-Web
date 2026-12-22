@@ -765,7 +765,7 @@ function gestionToucheClavier(event) {
 }
 
 // Eventlistener du form de difficulté
-formDifficulté.addEventListener("submit", changerDifficulté);
+formDifficulté.addEventListener("input", changerDifficulté);
 //Eventlistener du form de pseudo
 formPseudo.addEventListener("submit",changerJoueur);
 // Eventlistener du bouton start

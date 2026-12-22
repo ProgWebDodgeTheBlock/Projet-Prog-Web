@@ -41,7 +41,7 @@ f<!DOCTYPE html>
                     Esquivez les mauvaises notes et tout ira bien.
                 </p>
                 <div id="div-vies">
-                    <p>Vies : </p>
+                <p>Rattrapages restants : </p>
                     <img src="Images/coeur.png" class="coeur affiché" alt='Coeur'>
                     <img src="Images/coeur.png" class="coeur affiché" alt='Coeur'>
                     <img src="Images/coeur.png" class="coeur affiché" alt='Coeur'>
@@ -67,19 +67,20 @@ f<!DOCTYPE html>
                 <form id="form-difficulte">
                     <p>Choisir la difficulté :</p>
                     <input type="radio" id="facile" name="difficulte" value="Facile" checked>
-                    <label for="Facile">Facile</label>
-                    <input type="radio" id="moyen" name="difficulte" value="Moyen">
-                    <label for="Moyen">Moyen</label>
+                    <label for="facile" value="input">Facile</label>
+                    <input type="radio" id="moyen" name="difficulte" value="Moyen" checked>
+                    <label for="moyen">Moyen</label>
                     <input type="radio" id="difficile" name="difficulte" value="Difficile">
-                    <label for="Difficile">Difficile</label><br>
-                    <button value="submit">Valider le changement de difficulté</button>
+                    <label for="difficile">Difficile</label><br>
                 </form>
 
                 <!-- Form pour changer de joueur -->
                 <form id="form-changer-joueur" action="script.js" method="post">
                     <label for="pseudo">Changer joueur :</label>
                     <input type="text" id="pseudo" placeholder="Entrez votre pseudo" required>
-                    <button type="modif_nom" value="submit">Ajouter</button>
+                    <div class="contient-boutons">
+                        <button type="submit">Ajouter</button>
+                    </div>
                 </form>
 
                 <p id="chrono">Temps : 00:00:00</p>

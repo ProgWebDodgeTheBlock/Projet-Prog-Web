@@ -52,9 +52,8 @@ main {
 
 #div-vies {
     display: grid;
-    grid-template-columns: 1fr auto auto 1fr;
-    gap: 1px;
-    align-items: start;   
+    grid-template-columns: 1fr auto auto auto;
+    gap: 5px;
 }
 
 .coeur {
@@ -63,11 +62,11 @@ main {
 }
 
 .affiché {
-    display: block;
+    visibility: visible;
 }
 
 .caché {
-    display: none;
+    visibility: hidden;
 }
 
 #zone-jeu {
@@ -133,6 +132,12 @@ main {
     flex-direction: column;
     align-items: center;
     gap: 10px;
+}
+
+.contient-boutons {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
 }
 
 .explication-controles {
