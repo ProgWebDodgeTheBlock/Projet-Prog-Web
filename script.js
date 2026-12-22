@@ -155,14 +155,26 @@ class Jeu {
     }
     apparitionEnnemis() { //fonction qui fait apparaitre les ennemsi aléatoirement
         switch (jeu.difficulté) {//case en fonction de la difficulté
-        case "Facile"://uniquement depuis le haut, vitesse et taux de spawn faible
+        //uniquement depuis le haut, vitesse et taux de spawn faible
+            case "Facile":
             if ((this.etat=="En cours") && (Math.random()<0.015)) {
                 let new_ennemis= new Ennemi("F.jpeg", 0, 90);
                 new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
                 jeu.ajouterEnnemi(new_ennemis);
             }
             break;
-        case "Moyen": // 50% de haut en bas, 45% de gauche a droite et 5% de droite vers la gauche/bas, taux de spawn moyen
+        
+        //uniquement de haut en bas, taux de spawn élevé
+        case "Moyen": 
+            if ((this.etat=="En cours") && (Math.random()<0.06)) {
+                let new_ennemis= new Ennemi("F.jpeg", 0, 100);
+                new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
+                jeu.ajouterEnnemi(new_ennemis);
+            }
+            break;
+
+        // 50% de haut en bas, 45% de gauche a droite et 5% de droite vers la gauche/bas + quelques boss
+        case "Difficile": 
             if ((this.etat=="En cours") && (Math.random()<0.035)) {
                 let t=Math.random();
                 if (t<0.50) {
@@ -183,15 +195,7 @@ class Jeu {
                 }
             }
             break;
-        case "Difficile": //uniquement de haut en bas, taux de spawn élevé
-            if ((this.etat=="En cours") && (Math.random()<0.06)) {
-                let new_ennemis= new Ennemi("F.jpeg", 0, 100);
-                new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
-                jeu.ajouterEnnemi(new_ennemis);
-            }
-            break;
         }
-
         
     }
     // Fonction pour faire sauter le joueur en changeant l'opacité de son sprite
