@@ -133,9 +133,10 @@ class Jeu {
                     this.joueurActuel.nombreVies--;
                     this.joueurActuel.touché = true;
                     this.joueurActuel.dateDebutInvul = Date.now();
-                    const coeur = document.querySelector('#div-vies img');
+                    const coeur = document.querySelector('#div-vies img.affiché');
                     if (coeur) {
-                        coeur.remove();
+                        coeur.classList.add('caché');
+                        coeur.classList.remove('affiché');
                     }
                     if (this.joueurActuel.nombreVies <= 0) {
                         this.terminer();
@@ -322,6 +323,12 @@ class Jeu {
     }
     commencer() {
         this.etat = "En cours";
+        // On réinitialise les coeurs qui représentent les vies restantes
+        const coeurs = document.querySelectorAll('#div-vies img');
+        coeurs.forEach(element => {
+            element.classList.add('affiché');
+            element.classList.remove('caché');
+        });
         this.dateLancementChrono = Date.now();
         // On définit la largeur et la hauteur de la zone de jeu pour que le joueur ne puisse pas sortir de la zone de jeu
         const zoneJeu = document.querySelector("#zone-jeu");
