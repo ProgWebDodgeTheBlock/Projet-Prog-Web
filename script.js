@@ -91,7 +91,7 @@ class Joueur {
 
 class Jeu {
     // Cette classe n'a pour vocation de n'avoir qu'une seule instanciation globale
-    constructor(pseudoJoueur, difficulté = "Facile", nombreTentatives = 0) {
+    constructor(pseudoJoueur, difficulté = "Moyen", nombreTentatives = 0) {
         this.vitesseJoueur = 500; // Vitesse du joueur en pixels par seconde
         this.dateDernièreFrame = null;
         this.etat = "Non commencé";
