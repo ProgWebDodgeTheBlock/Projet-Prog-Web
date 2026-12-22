@@ -164,10 +164,15 @@ class Jeu {
             }
             break;
         
-        //uniquement de haut en bas, taux de spawn élevé
+        // De haut en bas, taux de spawn élevé, plus des ennemis qui arrivent spirale
         case "Moyen": 
             if ((this.etat=="En cours") && (Math.random()<0.06)) {
                 let new_ennemis= new Ennemi("F.jpeg", 0, 100);
+                new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
+                jeu.ajouterEnnemi(new_ennemis);
+            }
+            if ((this.etat=="En cours") && (Math.random()<0.006)) {
+                const new_ennemis= new Ennemi("F.jpeg", 0, 100, "spirale");
                 new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
                 jeu.ajouterEnnemi(new_ennemis);
             }
@@ -396,6 +401,9 @@ class Jeu {
 class Ennemi {
     constructor(image, vitx, vity, patterne = null) { // vitx et vity sont les vitesses de l'ennemi, elle indique une direction en ligne droite
         this.dateApparition = null;
+        this.positionInitiale = null;
+        this.rayonInitial = null;
+        this.tetaInitial = null;
         this.position = new Position(0, 0);
         this.image = image;
         this.hauteur = 50;
@@ -412,6 +420,18 @@ class Ennemi {
         this.dateApparition = Date.now();
         this.position.x = x;
         this.position.y = y;
+
+        // Pour les patternes en spirale
+        this.positionInitiale = new Position(x,y);
+        const centre = new Position(Math.floor(jeu.largeurZoneJeu/2), Math.floor(jeu.hauteurZoneJeu/2));
+        this.rayonInitial = Math.sqrt((centre.x - this.position.x)**2 + (centre.y - this.position.y)**2);
+        if (x === 0) {
+            this.tetaInitial = Math.PI;
+        }
+        else {
+            this.tetaInitial = 2*Math.atan(y/(x+Math.sqrt(x**2 + y**2)));
+        }
+
         this.enVie=true; 
         this.sprite = document.createElement("img");
         this.sprite.width = this.largeur;
@@ -459,7 +479,21 @@ class Ennemi {
         this.sprite.style.opacity = this.opacitéProgressive(Date.now() - this.dateApparition);
         // L'ennemi aura un comportement différent selon son patterne
         switch (this.patterne) {
+            case 'spirale':
+                const temps_sec = (Date.now() - this.dateApparition) / 1000;
+                
+                // conversion en coordonnées polaires
+                // À terminer
+                let r = this.rayonInitial * (Math.abs(3 - temps_sec) / 3);
+                this.position.x = r*Math.cos(this.tetaInitial);
+                this.position.y = r*Math.sin(this.tetaInitial);
+                let teta = null;
+                
 
+                
+
+                break;
+            
             default:
                 x = this.vitx * (temps_ms_écoulé_depuis_dernière_frame / 1000);
                 y = this.vity * (temps_ms_écoulé_depuis_dernière_frame / 1000);
