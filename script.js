@@ -155,53 +155,79 @@ class Jeu {
     }
     apparitionEnnemis() { //fonction qui fait apparaitre les ennemsi aléatoirement
         switch (jeu.difficulté) {//case en fonction de la difficulté
-        //uniquement depuis le haut, vitesse et taux de spawn faible
-            case "Facile":
-            if ((this.etat=="En cours") && (Math.random()<0.015)) {
+        // uniquement depuis le haut, taux d'apparition de 2 par seconde
+        case "Facile":
+            if ((this.etat=="En cours") && (Math.random()<2/60)) {
                 let new_ennemis= new Ennemi("F.jpeg", 0, 90);
                 new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
                 jeu.ajouterEnnemi(new_ennemis);
             }
             break;
         
-        // De haut en bas, taux de spawn élevé, plus des ennemis qui arrivent spirale
-        case "Moyen": 
-            if ((this.etat=="En cours") && (Math.random()<0.06)) {
-                let new_ennemis= new Ennemi("F.jpeg", 0, 100);
-                new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
-                jeu.ajouterEnnemi(new_ennemis);
+        // Même taux de spawn, plus des ennemis qui arrivent aussi en spirale maintenant
+        case "Moyen":
+            // 2 par secondes de haut en bas
+            if ((this.etat=="En cours") && (Math.random()<2/60)) {
+                    let new_ennemis= new Ennemi("F.jpeg", 0, 100);
+                    new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
+                    jeu.ajouterEnnemi(new_ennemis);
             }
-            if ((this.etat=="En cours") && (Math.random()<0.006)) {
+            
+            // 0.3 ennemis par seconde au total qui arrivent en spirale du haut ou du bas
+            if ((this.etat=="En cours") && (Math.random()<0.15/60)) {
                 const new_ennemis= new Ennemi("F.jpeg", 0, 100, "spirale");
                 new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
                 jeu.ajouterEnnemi(new_ennemis);
             }
+            if ((this.etat=="En cours") && (Math.random()<0.15/60)) {
+                const new_ennemis= new Ennemi("F.jpeg", 0, 100, "spirale");
+                new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), this.hauteurZoneJeu - new_ennemis.largeur);
+                jeu.ajouterEnnemi(new_ennemis);
+            }
             break;
+            
 
-        // 50% de haut en bas, 45% de gauche a droite et 5% de droite vers la gauche/bas + quelques boss
+        // 0.4 d'ennemis classiques pour chaque direction et 1/14 de boss en spirale
         case "Difficile": 
-            if ((this.etat=="En cours") && (Math.random()<0.035)) {
-                let t=Math.random();
-                if (t<0.50) {
-                    let new_ennemis= new Ennemi("F.jpeg", 0, 100);
+            if (this.etat=="En cours") {
+                const t = Math.random();
+                if (t< 0.4/60) { // De haut en bas
+                    let new_ennemis= new Ennemi("F.jpeg", 0, 50);
                     new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
                     jeu.ajouterEnnemi(new_ennemis);
                 }
-                else if (t<0.95) {
-                    let new_ennemis= new Ennemi("F.jpeg", 150, 0);
+                if (t< 0.4/60) { // De bas en haut
+                    let new_ennemis= new Ennemi("F.jpeg", 0, -50);
+                    new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), jeu.hauteurZoneJeu - new_ennemis.hauteur);
+                    jeu.ajouterEnnemi(new_ennemis);
+                }
+                if (t< 0.4/60) { // De gauche à droite
+                    let new_ennemis= new Ennemi("F.jpeg", 75, 0);
                     new_ennemis.apparaitre(0, (jeu.hauteurZoneJeu - new_ennemis.hauteur)*Math.random());
                     jeu.ajouterEnnemi(new_ennemis);
                 }
-                else {
-                    let new_ennemis= new Boss("F.jpeg", -150, -25); // Trajectoire d'en bas à droite à en haut à gauche
-                    //new_ennemis.modifierAccélération(-1,3);
-                    new_ennemis.apparaitre(jeu.largeurZoneJeu-new_ennemis.largeur, (jeu.hauteurZoneJeu - new_ennemis.hauteur)*Math.random());
+                if (t< 0.4/60) { // De droite à gauche
+                    let new_ennemis= new Ennemi("F.jpeg", -75, 0);
+                    new_ennemis.apparaitre(jeu.largeurZoneJeu - new_ennemis.largeur, (jeu.hauteurZoneJeu - new_ennemis.hauteur)*Math.random());
+                    jeu.ajouterEnnemi(new_ennemis);
+                }
+                if (t< 0.2/60){ // Boss en spirale
+                    let new_ennemis= new Boss("F.jpeg", 0, 0, 'spirale');
+                    new_ennemis.apparaitre(jeu.largeurZoneJeu/4 - new_ennemis.largeur/2 + Math.random()*(jeu.largeurZoneJeu/2), 
+                                           jeu.hauteurZoneJeu/4 - new_ennemis.hauteur/2 + Math.random()*(jeu.hauteurZoneJeu/2)
+                    );
                     jeu.ajouterEnnemi(new_ennemis);
                 }
             }
             break;
+        default:
+            if ((this.etat=="En cours") && (Math.random()<1/60)) {
+                const t = Math.random();
+                let new_ennemis= new Ennemi("F.jpeg", 0, 90);
+                new_ennemis.apparaitre((jeu.largeurZoneJeu - new_ennemis.largeur)*Math.random(), 0);
+                jeu.ajouterEnnemi(new_ennemis);
+            }
         }
-        
     }
     // Fonction pour faire sauter le joueur en changeant l'opacité de son sprite
     sauter() {
@@ -423,13 +449,21 @@ class Ennemi {
 
         // Pour les patternes en spirale
         this.positionInitiale = new Position(x,y);
-        const centre = new Position(Math.floor(jeu.largeurZoneJeu/2), Math.floor(jeu.hauteurZoneJeu/2));
-        this.rayonInitial = Math.sqrt((centre.x - this.position.x)**2 + (centre.y - this.position.y)**2);
-        if (x === 0) {
-            this.tetaInitial = Math.PI;
-        }
-        else {
-            this.tetaInitial = 2*Math.atan(y/(x+Math.sqrt(x**2 + y**2)));
+        const centre = new Position(jeu.largeurZoneJeu / 2, jeu.hauteurZoneJeu / 2);
+        const centreEnnemiInitial = new Position(x + this.largeur / 2, y + this.hauteur / 2);
+        this.rayonInitial = Math.sqrt((centre.x - centreEnnemiInitial.x)**2 + (centre.y - centreEnnemiInitial.y)**2);
+        this.tetaInitial = Math.atan2(centreEnnemiInitial.y - centre.y, centreEnnemiInitial.x - centre.x);
+        console.log("teta initial : " + this.tetaInitial*360/(2*Math.PI));
+        console.log("Rayon initial : " + this.rayonInitial);
+        console.log(
+            "position relative initiale : "
+            + `(${(this.rayonInitial*Math.cos(this.tetaInitial)+jeu.largeurZoneJeu/2)/jeu.largeurZoneJeu/2},${(this.rayonInitial*Math.sin(this.tetaInitial)+jeu.hauteurZoneJeu/2)/jeu.hauteurZoneJeu/2}`
+        );
+        console.log("Fin");
+        if (this.rayonInitial*Math.cos(this.tetaInitial)+jeu.largeurZoneJeu/2 > jeu.largeurZoneJeu
+            || this.rayonInitial*Math.sin(this.tetaInitial)+jeu.hauteurZoneJeu/2 > jeu.hauteurZoneJeu
+        ) {
+            console.log('------------------------------------');
         }
 
         this.enVie=true; 
@@ -484,13 +518,11 @@ class Ennemi {
                 
                 // conversion en coordonnées polaires
                 // À terminer
-                let r = this.rayonInitial * (Math.abs(3 - temps_sec) / 3);
-                this.position.x = r*Math.cos(this.tetaInitial);
-                this.position.y = r*Math.sin(this.tetaInitial);
-                let teta = null;
-                
+                const r = this.rayonInitial * (Math.abs(7 - temps_sec) / 7);
+                const teta = (temps_sec * Math.PI/8) % 2*Math.PI;
+                this.position.x = r*Math.cos(teta) + jeu.largeurZoneJeu / 2 - this.largeur / 2;
+                this.position.y = r*Math.sin(teta) + jeu.hauteurZoneJeu / 2 - this.hauteur / 2;
 
-                
 
                 break;
             
@@ -532,10 +564,10 @@ class Ennemi {
 class Boss extends Ennemi {
     constructor(image, vitx, vity, patterne = null) {
         // On initialise le constructeur parent avant
-        super(image, vitx, vity, patterne = null);
+        super(image, vitx, vity, patterne);
         // Le boss est plus gros, ajout par rapport à la classe parente
-        this.largeur = 3*this.largeur;
-        this.hauteur = 3*this.hauteur;
+        this.largeur = 2.25*this.largeur;
+        this.hauteur = 2.25*this.hauteur;
     }
 }
 
@@ -874,7 +906,7 @@ function actualiserZoneJeu() {
     }, 250)
     
     jeu.actualiserEnnemis(temps_écoulé);
-    jeu.apparitionEnnemis()
+    jeu.apparitionEnnemis(temps_écoulé);
 
     window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
 }
