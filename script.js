@@ -845,7 +845,7 @@ document.addEventListener(appuiToucheType, gestionToucheClavier);
 document.addEventListener(relâchementToucheType, gestionToucheClavier);
 
 // -------------------------------------------------------------------------------------------------------------------------
-// SCRIPT DU CANEVAS
+// SCRIPT D'ACTUALISATION DU JEU
 // -------------------------------------------------------------------------------------------------------------------------
 
 // Fonction appellée dans la game loop à chaque frame pour s'occuper des inputs, n'est pas affiliée à un EventListener
@@ -882,7 +882,6 @@ function actualiserZoneJeu() {
 
     // On vérifie si le jeu a commencé, sinon on ne fait rien
     if (jeu.renvoyerEtatCommencé() === false) {
-        window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
         return;
     }
     
@@ -904,11 +903,9 @@ function actualiserZoneJeu() {
         }
         
     }, 250)
-    
+    f
     jeu.actualiserEnnemis(temps_écoulé);
     jeu.apparitionEnnemis(temps_écoulé);
-
-    window.requestAnimationFrame(actualiserZoneJeu); // On rappelle la fonction pour la prochaine frame
 }
 
-actualiserZoneJeu(); // On lance la boucle d'actualisation de la zone de jeu
+window.setInterval(actualiserZoneJeu, 1000/60); // On lance la boucle d'actualisation de la zone de jeu
